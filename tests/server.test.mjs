@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createApp } from '../src/server.mjs';
+
+test('preview is read-only, stale commits fail, commits survive restart', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'context-budget-test-'));
+  const app = createApp({ port: 0, dataDir: dir }); await app.listen();
+  t.after(() => app.server.close());
+  let base = `http://127.0.0.1:${app.server.address().port}`;
+  const get = async () => (await fetch(base + '/api/state')).json();
+  const post = async (path, body, extra = {}) => fetch(base + '/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Context-Budget': '1', ...extra }, body: JSON.stringify(body) });
+  const original = await get();
+  const p = await (await post('preview', { action: { type: 'compress', id: 'ctx-007', summary: '换行字段应添加引号。' } })).json();
+  assert.equal((await get()).stats.current, original.stats.current);
+  const p2 = await (await post('preview', { action: { type: 'pin', id: 'ctx-006' } })).json();
+  assert.equal((await post('commit', { token: p.token })).status, 200);
+  assert.equal((await post('commit', { token: p2.token })).status, 409);
+  const changed = await get(); assert.ok(changed.stats.current < original.stats.current);
+  await post('preview', { action: { type: 'undo' } });
+  assert.deepEqual(await get(), changed, 'Previewing undo must not append audit entries or mutate the current state');
+  assert.equal((await post('simulate', {}, { Origin: 'https://untrusted.example' })).status, 403);
+  const snapshot = await (await post('simulate', {})).json();
+  assert.equal(snapshot.requests[0].kind, 'simulation');
+  assert.equal(snapshot.requests[0].tokens, changed.stats.current);
+  await new Promise(r => app.server.close(r));
+  const second = createApp({ port: 0, dataDir: dir }); await second.listen(); t.after(() => second.server.close());
+  base = `http://127.0.0.1:${second.server.address().port}`;
+  assert.equal((await get()).stats.current, changed.stats.current);
+});

@@ -1,0 +1,12 @@
+{
+  "name": "dsh-context-budget",
+  "version": "0.1.0",
+  "description": "User-controlled, reversible context working sets for DeepSeek Harness",
+  "type": "module",
+  "main": "./src/plugin.mjs",
+  "scripts": { "start": "node src/serve.mjs", "test": "node --test tests/*.test.mjs", "test:harness": "node --test tests/harness.integration.mjs" },
+  "engines": { "node": ">=24" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "files": ["src", "public", "cordis.patch.yml", "README.md", "Start-Preview.ps1", "Start-Harness.ps1"],
+  "license": "MIT"
+}

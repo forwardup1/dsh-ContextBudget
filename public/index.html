@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>ContextBudget · 上下文工作台</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">C<span>·</span></span><span>ContextBudget<small>上下文工作台</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <label class="session-label" for="sessions">当前会话</label><select id="sessions" aria-label="当前会话"></select>
+    <nav aria-label="主导航">
+      <button class="nav active" data-view="workspace"><span>▦</span> 上下文管理 <kbd>01</kbd></button>
+      <button class="nav" data-view="requests"><span>▤</span> 请求快照 <kbd id="request-count">0</kbd></button>
+      <button class="nav" data-view="activity"><span>◷</span> 操作记录 <kbd id="activity-count">0</kbd></button>
+    </nav>
+    <div class="side-label task-heading">任务工作集 <button id="add-task" title="新建任务" aria-label="新建任务">＋</button></div>
+    <div id="task-list"></div>
+    <div class="side-bottom"><div id="connection">本地演示模式</div><p>原文始终保留。<br>让每一段上下文各得其所。</p><span class="version">v0.1 · LOCAL FIRST</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><span class="crumb">工作空间</span><span class="slash">/</span><strong id="session-title">加载中…</strong></div><div class="top-actions"><span id="mode-badge" class="badge">演示会话</span><button id="refresh" class="icon-btn" title="刷新会话" aria-label="刷新会话">↻</button></div></header>
+    <div class="page">
+      <div class="page-heading"><div><div class="eyebrow">CONTEXT, WITH INTENTION</div><h1 id="page-title">让上下文，恰到好处。</h1><p id="page-description">保留重要约束，收起暂时无关的信息。每次改变，都可以预览和撤销。</p></div><div class="heading-actions"><button id="undo" class="btn">↶ 撤销</button><button id="simulate" class="btn primary">生成请求快照</button></div></div>
+      <div id="notice" class="notice"></div>
+      <section class="metrics" aria-label="上下文统计" id="metrics"></section>
+      <section class="budget-card"><div class="budget-title"><div><strong>上下文预算</strong><span id="budget-caption"></span></div><button id="budget-edit" class="text-btn">调整预算</button></div><div id="budget-track" class="budget-track"></div><div class="budget-legend"><span><i class="dot teal"></i>原文</span><span><i class="dot purple"></i>摘录</span><span><i class="dot gray"></i>归档引用</span><span class="push" id="budget-free"></span></div></section>
+      <section id="workspace-view">
+        <div class="section-head"><div><h2>上下文工作集 <span id="block-count"></span></h2><p>只查看原文不会改变模型输入。</p></div><div class="section-actions"><button id="import" class="btn small">导入</button><button id="export" class="btn small">导出</button><button id="reset" class="text-btn">重置示例</button></div></div>
+        <div class="workspace-grid"><section class="block-panel"><div class="toolbar"><div class="filters" role="group" aria-label="内容筛选"><button class="selected" data-filter="all">全部</button><button data-filter="active">工作集中</button><button data-filter="pinned">已固定</button><button data-filter="archived">已归档</button></div><input id="search" type="search" placeholder="搜索标题或原文…" aria-label="搜索上下文"></div><div id="blocks"></div><div class="panel-footer"><span>● 原始历史保留</span><span>本地估算 · 非账单 Token</span></div></section><aside id="inspector" class="inspector"></aside></div>
+      </section>
+      <section id="requests-view" class="hidden"></section><section id="activity-view" class="hidden"></section>
+      <footer class="footer"><span>ContextBudget / 用户约束 × 任务工作集</span><span>控制的是下一次输入，而不是改写过去。</span></footer>
+    </div>
+  </main>
+  <dialog id="modal"><form id="modal-form"><div class="modal-head"><div><span class="eyebrow">REVIEW BEFORE APPLY</span><h2 id="modal-title"></h2></div><button type="button" id="close-modal" class="icon-btn" aria-label="关闭对话框">×</button></div><div id="modal-body"></div><p id="modal-error" class="error" role="alert"></p><div class="modal-foot"><button type="button" id="cancel-modal" class="btn">取消</button><button type="submit" id="confirm-modal" class="btn primary">应用更改</button></div></form></dialog>
+  <div id="toast" role="status"></div><input type="file" id="import-file" accept="application/json,.json" hidden>
+  <script type="module" src="/app.js"></script>
+</body></html>

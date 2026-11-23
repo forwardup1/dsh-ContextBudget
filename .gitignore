@@ -1,0 +1,4 @@
+.state/
+test-results/
+node_modules/
+*.tgz
