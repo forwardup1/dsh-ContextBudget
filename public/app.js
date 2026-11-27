@@ -70,11 +70,16 @@ function renderInspector() {
   $('#compress').onclick = () => {
     const lines = b.raw.split('\n');
     const short = [...new Set([...lines.slice(0, 3), ...lines.filter(x => /error|fail|assert|错误|失败|约束|必须/i.test(x)).slice(0, 8), ...lines.slice(-3)])].join('\n').slice(0, 1100);
-    openModal('压缩为可编辑摘录', `<p class="modal-copy">本地规则选取首尾及错误行，未经模型概括。请核对并保留必要细节。原文不会删除。</p><label class="preview-label" for="summary">将替代原文的摘录</label><textarea id="summary">${esc(b.summary || short)}</textarea>`, async () => preview({ type: 'compress', id: b.id, summary: $('#summary').value }), '预览更改');
+    openModal('压缩为可编辑摘录', `<p class="modal-copy">注意：本地规则选取首尾及错误行，未经模型概括。</p><div class="compress-grid"><div class="compress-pane"><label class="preview-label" for="summary">将替代原文的摘录<span id="summary-count" aria-live="polite"></span></label><textarea id="summary">${esc(b.summary || short)}</textarea></div><div class="compress-pane"><div class="preview-label">完整原文（只读）<span id="raw-count"></span></div><pre class="full-text" id="raw-text" tabindex="0">${esc(b.raw)}</pre></div></div>`, async () => preview({ type: 'compress', id: b.id, summary: $('#summary').value }), '预览更改', { wide: true });
+    const summary = $('#summary'), count = $('#summary-count');
+    $('#raw-count').textContent = ` · ${[...b.raw].length.toLocaleString()} 字符`;
+    const updateCount = () => { count.textContent = ` · ${[...summary.value].length.toLocaleString()} 字符`; };
+    summary.addEventListener('input', updateCount); updateCount();
   };
 }
-function openModal(title, content, submit, label = '应用更改') {
+function openModal(title, content, submit, label = '应用更改', { wide = false } = {}) {
   $('#modal-title').textContent = title; $('#modal-body').innerHTML = content; $('#modal-error').textContent = ''; modalSubmit = submit;
+  $('#modal').classList.toggle('wide', wide);
   $('#confirm-modal').textContent = label; $('#confirm-modal').classList.toggle('hidden', !submit); $('#confirm-modal').disabled = false;
   if (!$('#modal').open) $('#modal').showModal();
 }
