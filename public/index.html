@@ -15,9 +15,9 @@
     <div class="side-bottom"><div id="connection">本地演示模式</div><p>原文始终保留。<br>让每一段上下文各得其所。</p><span class="version">v0.1 · LOCAL FIRST</span></div>
   </aside>
   <main>
-    <header class="topbar"><div><span class="crumb">工作空间</span><span class="slash">/</span><strong id="session-title">加载中…</strong></div><div class="top-actions"><span id="mode-badge" class="badge">演示会话</span><button id="refresh" class="icon-btn" title="刷新会话" aria-label="刷新会话">↻</button></div></header>
+    <header class="topbar"><div><span class="crumb">工作空间</span><span class="slash">/</span><strong id="session-title">加载中…</strong></div><div class="top-actions"><span id="mode-badge" class="badge">演示会话</span><div class="heading-actions"><button id="undo" class="btn">↶ 撤销</button><button id="simulate" class="btn primary">生成请求快照</button></div><button id="refresh" class="icon-btn" title="刷新会话" aria-label="刷新会话">↻</button></div></header>
     <div class="page">
-      <div class="page-heading"><div><div class="eyebrow">CONTEXT, WITH INTENTION</div><h1 id="page-title">让上下文，恰到好处。</h1><p id="page-description">保留重要约束，收起暂时无关的信息。每次改变，都可以预览和撤销。</p></div><div class="heading-actions"><button id="undo" class="btn">↶ 撤销</button><button id="simulate" class="btn primary">生成请求快照</button></div></div>
+      <div class="page-heading"><h1 id="page-title" hidden></h1></div>
       <div id="notice" class="notice"></div>
       <section class="metrics" aria-label="上下文统计" id="metrics"></section>
       <section class="budget-card"><div class="budget-title"><div><strong>上下文预算</strong><span id="budget-caption"></span></div><button id="budget-edit" class="text-btn">调整预算</button></div><div id="budget-track" class="budget-track"></div><div class="budget-legend"><span><i class="dot teal"></i>原文</span><span><i class="dot purple"></i>摘录</span><span><i class="dot gray"></i>归档引用</span><span class="push" id="budget-free"></span></div></section>

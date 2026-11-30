@@ -1,0 +1,10 @@
+import { spawn } from 'node:child_process';
+import { prepare, cli } from './research-env.mjs';
+const setup = prepare();
+console.log('Research panel: http://127.0.0.1:4319/');
+console.log('Harness: http://127.0.0.1:4320/ (use its locally printed sign-in link)');
+console.log(setup.model ? 'Research provider configured; select ContextBudget Research in Harness.' : 'No model configured. Follow docs/RESEARCH-SETUP.md before making model requests.');
+const child = spawn(process.execPath, [cli, 'web', '--patch', setup.patch, '--host','127.0.0.1','--port','4320','--no-open'], { cwd: setup.cwd, env: setup.env, stdio: 'inherit' });
+child.on('error', e => { console.error(e.message); process.exitCode = 1; });
+child.on('exit', code => { process.exitCode = code ?? 1; });
+process.on('SIGINT', () => child.kill('SIGINT'));

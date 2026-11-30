@@ -1,0 +1,10 @@
+import { spawn } from 'node:child_process';
+import { prepare, cli } from './research-env.mjs';
+if (!process.env.CONTEXTBUDGET_API_KEY) throw new Error('Run Start-Official.ps1 to enter your official API key locally.');
+const setup=prepare({official:true,port:4331});
+console.log('ContextBudget: http://127.0.0.1:4331/');
+console.log('Harness: http://127.0.0.1:4330/ — select the built-in DeepSeek API-key provider.');
+const child=spawn(process.execPath,[cli,'web','--patch',setup.patch,'--host','127.0.0.1','--port','4330','--no-open'],{cwd:setup.cwd,env:setup.env,stdio:'inherit'});
+child.on('error',e=>{console.error(e.message);process.exitCode=1;});
+child.on('exit',code=>{process.exitCode=code??1;});
+process.on('SIGINT',()=>child.kill('SIGINT'));

@@ -4,9 +4,46 @@
   "description": "User-controlled, reversible context working sets for DeepSeek Harness",
   "type": "module",
   "main": "./src/plugin.mjs",
-  "scripts": { "start": "node src/serve.mjs", "test": "node --test tests/*.test.mjs", "test:harness": "node --test tests/harness.integration.mjs" },
-  "engines": { "node": ">=24" },
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "files": ["src", "public", "cordis.patch.yml", "README.md", "Start-Preview.ps1", "Start-Harness.ps1"],
-  "license": "MIT"
+  "scripts": {
+    "start": "node src/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:harness": "node --test tests/harness.integration.mjs",
+    "start:research": "node scripts/start-research.mjs",
+    "test:runtime": "node scripts/verify-runtime.mjs"
+  },
+  "engines": {
+    "node": ">=24",
+    "dsh": "0.2.3-alpha.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "src",
+    "public",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "docs/INSTALL.md",
+    "docs/COURSE-DEMO.md",
+    "docs/LIVE-VALIDATION.md",
+    "docs/sample-csv-test.txt"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/forwardup1/dsh-ContextBudget.git"
+  },
+  "homepage": "https://github.com/forwardup1/dsh-ContextBudget#readme",
+  "bugs": {
+    "url": "https://github.com/forwardup1/dsh-ContextBudget/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "context",
+    "context-management"
+  ]
 }

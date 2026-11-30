@@ -93,9 +93,10 @@ async function preview(action) {
 }
 function showView(next) {
   view = next;
+  $('#page-title').hidden = view === 'workspace';
   for (const v of ['workspace', 'requests', 'activity']) $(`#${v}-view`).classList.toggle('hidden', v !== view);
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-  $('#page-title').textContent = { workspace: '让上下文，恰到好处。', requests: '每一次输入，都有迹可循。', activity: '每一次调整，都可以回看。' }[view];
+  $('#page-title').textContent = { workspace: '', requests: '每一次输入，都有迹可循。', activity: '每一次调整，都可以回看。' }[view];
 }
 function renderRecords() {
   $('#requests-view').innerHTML = '<div class="section-head"><div><h2>请求快照</h2><p>演示快照与实际请求明确区分。这里只统计文本，不等于完整服务商计费。</p></div></div>' + (state.requests.length ? [...state.requests].reverse().map((r, i) => `<article class="record-card"><h3>${r.kind === 'simulation' ? '演示请求草稿 · 未发送模型' : 'Harness 请求钩子观测 · 非服务商回执'} #${state.requests.length - i}</h3><p>${esc(new Date(r.at).toLocaleString('zh-CN'))} · ${fmt(r.tokens)} 估算文本 tokens</p><details><summary>查看此时携带的内容</summary><pre>${esc(r.blocks.map(b => `[${b.title}]\n${b.text}`).join('\n\n'))}</pre></details></article>`).join('') : '<div class="record-card empty"><strong>还没有请求快照</strong>演示模式可生成草稿；真实模式需要 Harness 发起模型请求后刷新。</div>');

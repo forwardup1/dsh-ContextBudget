@@ -1,73 +1,60 @@
-# ContextBudget v0.1
+# ContextBudget
 
-面向 DeepSeek Harness 的上下文预算助手。将上下文洞察与用户可控的压缩、恢复、固定、任务工作集串起来。此目录是独立插件，未修改相邻的 Harness 源码。
+在 DeepSeek Harness 中，自己决定哪些上下文继续携带、哪些暂时收起。
 
-## 先看效果
+这是一个研究生课程实践项目。重点是直观、可操作的上下文管理：查看原文、编辑摘录、固定重要内容、切换任务工作集，并在提交前预览变化。Token 为文本估算，用于界面反馈，不承担 API 账单测量。
 
-需要 Node.js 24 或更新版本，无第三方运行依赖。
+## 安装到你的 Harness
 
-```powershell
-cd C:\Users\86136\Desktop\智能软件工程项目\context-budget
-npm start
+当前测试版本：DSH **0.2.3-alpha.2**，Node.js 24+。初版只声明已验证版本；其他版本需要先适配。
+
+安装 v0.1.0 公开测试版：
+
+```sh
+dsh plugin --profile web add github:forwardup1/dsh-ContextBudget#v0.1.0
+dsh web
 ```
 
-打开 **http://127.0.0.1:4318/**。也可以运行 `./Start-Preview.ps1`。端口被占用通常表示预览已启动；先打开页面。关闭启动它的终端或 Ctrl+C 停止服务。
+重启正在运行的 Harness，打开 **http://127.0.0.1:4319/**，刷新并选择真实会话。使用自己已经配置好的 Harness 模型；ContextBudget 本身无需 API key。
 
-建议体验路径：
+也支持克隆后安装，不要求旁边有 Harness 源码：
 
-1. 选择「CSV 边界测试 · 失败证据」，点击「压缩摘录」，编辑自动抽出的错误行。
-2. 点击「预览更改」，比较调整前后文本量，再应用。
-3. 点击「查看完整原文」：仅查看不会增加工作集；「恢复给模型」则会恢复原文输入。
-4. 切换「登录模块」：不属于当前任务的内容以引用占位，固定需求跨任务保留。
-5. 点击「撤销」回退管理操作，或「生成请求快照」比较不同状态的请求草稿。
-6. 把预算设得小于工作集，观察明确的拒绝提示；插件不会自动破坏固定内容。
-
-演示会话使用内置合成数据，不调用模型。状态保存在 `.state/`，刷新页面后保留；「重置示例」可重新体验。导入只作用于演示，导出包含完整原文。
-
-## 连接本地 Harness
-
-```powershell
-./Start-Harness.ps1
+```sh
+git clone https://github.com/forwardup1/dsh-ContextBudget.git
+dsh plugin --profile web add ./dsh-ContextBudget
+dsh web
 ```
 
-脚本使用旁边已构建的 `deepseek-harness/apps/cli/lib/bin.js`，生成本地 overlay 并启动 Web profile。它将 DSH_HOME 隔离在 `.state/harness-home`；不读取或改写你常用 profile 的配置。面板在 **http://127.0.0.1:4319/**，Harness 默认在 **http://127.0.0.1:4320/**。可传入 `-PanelPort` 和 `-HarnessPort` 更换端口。首次使用须在 Harness 自身配置研究用模型，插件不保存 API key，也不自动调用模型。
+插件为可直接执行的 JavaScript，无构建步骤和安装脚本。正式分享时建议固定 Release 标签或 commit。更多安装、卸载、端口与数据目录说明见 [INSTALL](docs/INSTALL.md)。
 
-在 Harness 创建并打开会话，产生工具结果后，回到面板点击刷新、从「当前会话」选择实时会话。当前适配本项目检出的 DSH `0.2.3-alpha.2`，还未做跨版本适配。
+## 可以做什么
 
-作为包安装时，`package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`；本地开发脚本直接以文件 URI 加载入口，不需要发布 npm 包。
+- **压缩与恢复**：将长工具输出变成可编辑摘录，保留完整原文；查看原文不会改变后续模型输入。
+- **固定内容**：重要内容跨任务保留，禁止本插件自动移出。
+- **任务工作集**：切换任务时，只携带当前任务、共同约束和固定内容；其他内容保留引用。
+- **预览与撤销**：先看变化再应用，最多保留 20 个管理撤销点。
+- **请求快照**：区分演示草稿与真实 Harness 请求钩子观测。
 
-## 第一版实现范围
+真实模式目前只编辑纯文本工具结果，系统、用户、助手及非文本内容只读。操作在 Agent 回合结束后进行，过期预览会被拒绝。
 
-| 能力 | 实现 |
-| --- | --- |
-| 洞察 | 原文与工作集估算、预算条、逐块原文/实际投影、请求快照、操作记录 |
-| 人工管理 | 固定/取消固定、编辑摘录、压缩、恢复、暂时移出 |
-| 非压缩策略 | 按任务选择工作集；其他任务使用短引用，固定内容跨任务保留 |
-| 可逆操作 | 先预览后提交；保留原文；最多 20 个管理撤销点 |
-| 冲突保护 | Agent 回合运行期间拒绝写入；会话变化或预览过期拒绝提交 |
-| 持久化 | 本地 JSON 原子替换；仅监听 127.0.0.1；同源校验 |
+## 先体验演示
 
-实时模式只改写**纯文本工具结果在 Session surface 上的表示**：追加 `tool/result` replacement 事件，保留 tool call ID、错误标志和源事件关系。不会删除原始事件；用户、系统、助手及非文本消息只读。当前入口是独立管理面板，尚未嵌入 Harness 原生导航。
+克隆本仓库后运行 `npm start`，打开 http://127.0.0.1:4318/ 。不需要 API key，不调用模型。与真实插件入口 4319 区分。
 
-压缩是**本地规则摘录 + 用户编辑**，不是模型自动语义摘要。归档只是引用占位，v0.1 需要用户手动恢复，尚无 Agent 自动检索/解压工具。只查看原文和恢复给模型是两个明确不同的操作。
+## 当前限制
 
-预算采用字符启发式估算，不是 DeepSeek tokenizer 或完整请求上限；不包含工具 schema、图片、服务商隐藏格式和输出预留。请求观测位于 `llm/stream` 钩子，标记为钩子观测，不当作服务商回执或账单。后续钩子还可能改变内容。
+- 摘录使用本地规则加人工编辑，尚无 AI 自动摘要或 Agent 自动检索归档工具。
+- Token 为字符启发式估算，不含工具定义、图片和输出预留。
+- 固定规则仅约束本插件；初版不建议与其他上下文改写插件同时启用。
+- 数据为本地明文，导出包含原文。Harness 历史写入与管理状态保存不是跨文件事务，异常退出恢复尚需完善。
+- 面板是独立浏览器页面，尚未嵌入 Harness 原生导航。
+- 已通过官方 API 的读取日志 → 压缩后继续对话 → 恢复后继续对话验收（2026-11-30）；请求钩子确认恢复后的工具文本与原文逐字一致。此为单次工程验收，不代表所有模型或版本兼容。
 
-固定只约束 ContextBudget，尚未与 billion-context、dsh-context 或其他压缩器联动测试。会话发生外部变化时清空旧撤销点。管理原文与任务标签还依赖 `.state`；不要在真实会话使用期间删除它。Harness 事件写入与 sidecar JSON 保存不是跨文件事务，异常退出后的自动恢复是后续工作；原始 Harness 事件仍保留。
+## 开发与课程演示
 
-## 验证与结构
+`npm test` 检查核心与 HTTP 行为。`npm run test:harness`、`npm run test:runtime` 以及 `node scripts/verify-package.mjs` 需要相邻已构建的 `deepseek-harness` 开发检出；普通插件用户不需要它。
 
-```powershell
-npm test
-npm run test:harness
-```
+开发者可运行 `Start-Official.ps1`，在终端隐藏输入官方 API key，进入独立官方测试环境。密钥不写入配置文件、不提交 Git。测试 Harness 为 4330，面板为 4331。详见 [课程验收](docs/COURSE-DEMO.md)。
 
-第二组测试需要相邻 Harness 的已构建包。测试覆盖固定内容跨任务、压缩/恢复/撤销、Unicode、预算失败不变更、受保护消息、预览并发冲突、同源限制、服务重启恢复，以及真实 Session 类的 replacement/replay 和插件生命周期。它们不等同于真实模型端到端评测。
+MIT License。项目仓库：https://github.com/forwardup1/dsh-ContextBudget
 
-- `src/core.mjs`：预算、投影与操作规划。
-- `src/server.mjs`：本地 API、预览提交、持久化。
-- `src/harness-bridge.mjs` / `src/plugin.mjs`：Harness 适配与插件入口。
-- `public/`：原生 HTML/CSS/JS 管理面板。
-- `tests/`：核心、HTTP、真实 Session 集成测试。
-
-下一步可在研究用 DeepSeek 上对比原始 Harness、仅自动压缩、人工策略工作集：任务成功率、实际输入 tokens、恢复次数、端到端耗时及关键约束遗漏率。当前页面的节省比例仅用于观察示例，尚不是实验结果。

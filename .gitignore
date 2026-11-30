@@ -2,3 +2,7 @@
 test-results/
 node_modules/
 *.tgz
+
+.env
+.env.*
+!.env.example

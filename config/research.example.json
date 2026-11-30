@@ -1,0 +1,6 @@
+{
+  "baseURL": "",
+  "model": "",
+  "api": "openai-completions",
+  "contextWindow": 131072
+}
