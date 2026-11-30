@@ -4,14 +4,24 @@
 
 这是一个研究生课程实践项目。重点是直观、可操作的上下文管理：查看原文、编辑摘录、固定重要内容、切换任务工作集，并在提交前预览变化。Token 为文本估算，用于界面反馈，不承担 API 账单测量。
 
-## 安装到你的 Harness
+## 安装到桌面 App
 
-当前测试版本：DSH **0.2.3-alpha.2**，Node.js 24+。初版只声明已验证版本；其他版本需要先适配。
+在「插件 → 添加插件」输入以下内容，安装完成后点击「立即启用」：
 
-安装 v0.1.0 公开测试版：
+```text
+github:forwardup1/dsh-ContextBudget#v0.1.1
+```
+
+打开 http://127.0.0.1:4319/ ，在桌面 App 新建会话并发送消息，再到面板刷新、选择实时会话。面板仍是独立网页。课堂演示步骤见 [COURSE-DEMO](docs/COURSE-DEMO.md)。旧版 v0.1.0 只支持 0.2.3-alpha.2，不能安装到 0.2.2-rc.5。
+
+## 安装到 CLI Harness
+
+已验证：Windows 桌面 App **DSH 0.2.2-rc.5**（安装、启用及真实对话压缩/恢复），以及开发环境 **0.2.3-alpha.2**。CLI 使用 Node.js 24+；桌面 App 使用自带运行环境。只声明这两个已测试版本。
+
+安装 v0.1.1 公开测试版：
 
 ```sh
-dsh plugin --profile web add github:forwardup1/dsh-ContextBudget#v0.1.0
+dsh plugin --profile web add github:forwardup1/dsh-ContextBudget#v0.1.1
 dsh web
 ```
 
@@ -57,4 +67,3 @@ dsh web
 开发者可运行 `Start-Official.ps1`，在终端隐藏输入官方 API key，进入独立官方测试环境。密钥不写入配置文件、不提交 Git。测试 Harness 为 4330，面板为 4331。详见 [课程验收](docs/COURSE-DEMO.md)。
 
 MIT License。项目仓库：https://github.com/forwardup1/dsh-ContextBudget
-

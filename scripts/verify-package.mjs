@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { DeepSeekHarness } from '../../deepseek-harness/packages/sdk/client/lib/index.js';
-import { root, cli, cleanEnvironment } from './research-env.mjs';
+import { root, cli as sourceCli, cleanEnvironment } from './research-env.mjs';
+const cli = process.env.CONTEXTBUDGET_TEST_RUNTIME ? join(process.env.CONTEXTBUDGET_TEST_RUNTIME, 'node_modules/@deepseek-ai/dsh/lib/bin.js') : sourceCli;
+const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8').replace(/^\uFEFF/, '')).version;
 const dir = join(root, '.state/package-check'); mkdirSync(dir, { recursive: true });
 const home = join(dir, 'home-' + Date.now());
 const env = { ...cleanEnvironment(), DSH_HOME: home }; delete env.CONTEXTBUDGET_API_KEY;
@@ -13,7 +15,7 @@ const run = args => {
   return r.stdout;
 };
 run(['sdk', '--dump-default-config']);
-run(['plugin', '--profile', 'sdk', 'add', join(root,'.state/dsh-context-budget-0.1.0.tgz'), '--ignore-scripts']);
+run(['plugin', '--profile', 'sdk', 'add', join(root,`.state/dsh-context-budget-${version}.tgz`), '--ignore-scripts']);
 const patch = join(dir, 'port.yml');
 writeFileSync(patch, JSON.stringify([{id:'context-budget',config:{port:4351}}]));
 const harness = new DeepSeekHarness({dshBin:cli,profile:'sdk',dshHome:home,patches:[patch],env,processCwd:dir,cwd:dir,initializeTimeoutMs:60000});

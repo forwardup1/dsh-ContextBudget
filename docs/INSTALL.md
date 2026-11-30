@@ -9,7 +9,7 @@
 ## 安装本地发布包
 
 ```sh
-dsh plugin --profile web add ./dsh-context-budget-0.1.0.tgz
+dsh plugin --profile web add ./dsh-context-budget-0.1.1.tgz
 dsh web
 ```
 

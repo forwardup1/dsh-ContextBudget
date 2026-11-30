@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Session } from '../../deepseek-harness/packages/core/session/lib/index.js';
-import { createToolResultMessage, createUserMessage } from '../../deepseek-harness/packages/llm/llm/lib/index.js';
+import { pathToFileURL } from 'node:url';
+const runtime = process.env.CONTEXTBUDGET_TEST_RUNTIME;
+const { Session } = await import(runtime ? pathToFileURL(join(runtime, 'node_modules/@deepseek-ai/dsh-session/lib/index.js')).href : '../../deepseek-harness/packages/core/session/lib/index.js');
+const { createToolResultMessage, createUserMessage } = await import(runtime ? pathToFileURL(join(runtime, 'node_modules/@deepseek-ai/dsh-llm/lib/index.js')).href : '../../deepseek-harness/packages/llm/llm/lib/index.js');
 import { createBridge } from '../src/harness-bridge.mjs';
 import { plan, commitPlan, undoPlan } from '../src/core.mjs';
 import { apply } from '../src/plugin.mjs';
