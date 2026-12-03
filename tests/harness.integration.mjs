@@ -26,7 +26,7 @@ test('real Harness Session changes derived messages while preserving sources and
   const originalSeq = state.blocks.find(b => b.id === id).surfaceSeq;
   const next = commitPlan(state, plan(state, { type: 'compress', id, summary: 'CSV embedded-newline test fails. Keep field quoted.' }));
   state = bridge.apply(state, next);
-  assert.match(s.deriveMessages().at(-1).content[0].text, /ContextBudget/);
+  assert.match(bridge.projectMessages(s.id, s.deriveMessages(), state).at(-1).content[0].text, /ContextBudget/);
   assert.equal(s.eventAt(originalSeq).data.message.content[0].text, raw);
   assert.equal(s.deriveMessages().at(-1).source.callId, 'test-call');
   state = bridge.read(s.id, state);

@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmt = n => Number(n || 0).toLocaleString('en-US');
-let state, selected = null, view = 'workspace', filter = 'all', query = '', modalSubmit;
+let state, selected = null, view = 'workspace', filter = 'editable', query = '', modalSubmit;
 let sessionId = 'demo-northstar';
 const modes = { full: '原文', summary: '已压缩', archived: '已归档' };
 const roles = { user: '需求', tool: '工具输出', assistant: '助手', system: '系统', developer: '开发者' };
@@ -49,19 +49,19 @@ function render() {
 function renderBlocks() {
   const items = state.blocks.filter(b => {
     const p = state.projected.find(p => p.id === b.id);
-    return (!query || (b.title + b.raw).toLowerCase().includes(query.toLowerCase())) && (filter === 'all' || (filter === 'active' && p.mode !== 'archived') || (filter === 'pinned' && b.pinned) || (filter === 'archived' && p.mode === 'archived'));
+    return (!query || (b.title + b.raw).toLowerCase().includes(query.toLowerCase())) && (filter === 'all' || (filter === 'editable' && !b.protected) || (filter === 'protected' && b.protected) || (filter === 'active' && p.mode !== 'archived') || (filter === 'pinned' && b.pinned) || (filter === 'archived' && p.mode === 'archived'));
   });
   $('#blocks').innerHTML = items.length ? items.map(b => {
     const p = state.projected.find(p => p.id === b.id), task = state.tasks.find(t => t.id === b.task);
     return `<button class="block ${selected === b.id ? 'selected' : ''}" data-block="${esc(b.id)}" aria-pressed="${selected === b.id}"><span class="block-icon">${icons[b.role] || '≡'}</span><div><div class="block-title">${esc(b.title)}</div><div class="block-meta"><span>${esc(task?.name)}</span><span>·</span><span>${roles[b.role] || esc(b.role)}</span>${b.pinned ? '<span class="chip pin">固定</span>' : ''}${b.protected ? '<span class="chip">受保护</span>' : ''}${p.mode !== 'full' ? `<span class="chip ${p.mode}">${modes[p.mode]}</span>` : ''}</div></div><div class="block-right">${fmt(tokenEstimate(p.text))} <small>${p.mode === 'full' ? 'tokens' : `原文 ${fmt(tokenEstimate(b.raw))}`}</small></div></button>`;
-  }).join('') : '<div class="empty"><strong>没有匹配的上下文</strong>试试其他筛选条件或关键词。</div>';
+  }).join('') : '<div class="empty"><strong>没有匹配的上下文</strong>若“可管理”为空，请先让 Agent 读取文件或运行测试并等待完成。普通聊天和工具调用指令保持只读；可切换“全部”查看。</div>';
   $('#blocks').querySelectorAll('button').forEach(b => b.onclick = () => { selected = b.dataset.block; renderBlocks(); renderInspector(); });
 }
 function renderInspector() {
   const b = state.blocks.find(b => b.id === selected);
   if (!b) { $('#inspector').innerHTML = '<div class="empty">选择一段上下文查看详情</div>'; return; }
   const p = state.projected.find(p => p.id === b.id), disabled = b.protected || state.busy;
-  $('#inspector').innerHTML = `<div class="inspector-label">CONTEXT DETAILS</div><h3>${esc(b.title)}</h3><div class="detail-meta"><span class="chip ${p.mode}">${modes[p.mode]}</span>${b.pinned ? '<span class="chip pin">已固定</span>' : ''}<span class="chip">${esc(b.id)}</span></div><div class="detail-row"><span>原文大小</span><strong>${fmt(tokenEstimate(b.raw))} tokens</strong></div><div class="detail-row"><span>当前携带</span><strong>${fmt(tokenEstimate(p.text))} tokens</strong></div><div class="detail-divider"></div><label class="preview-label" for="assign-task">所属任务</label><select id="assign-task" ${disabled ? 'disabled' : ''}>${state.tasks.map(t => `<option value="${esc(t.id)}" ${b.task === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select><div class="inspector-actions"><button class="btn wide" id="read-original">查看完整原文</button><button class="btn" id="pin" ${disabled ? 'disabled' : ''}>${b.pinned ? '取消固定' : '固定保留'}</button><button class="btn" id="compress" ${disabled || b.pinned ? 'disabled' : ''}>压缩摘录</button><button class="btn" id="restore" ${disabled || p.mode === 'full' ? 'disabled' : ''}>恢复给模型</button><button class="btn" id="archive" ${disabled || b.pinned || p.mode === 'archived' ? 'disabled' : ''}>暂时移出</button></div><div class="preview-label">下一次输入 · 内容预览</div><div class="content-preview">${esc(p.text.slice(0, 1500))}${p.text.length > 1500 ? '\n…' : ''}</div><p class="inspector-note">${b.protected ? '系统指令、用户消息及非纯文本内容在实时模式中受保护。' : b.pinned ? '此内容跨任务保留。取消固定后，才能压缩或移出。' : '原文保留在本地。恢复操作会改变后续输入，查看原文则不会。'}</p>`;
+  $('#inspector').innerHTML = `<div class="inspector-label">CONTEXT DETAILS</div><h3>${esc(b.title)}</h3><div class="detail-meta"><span class="chip ${p.mode}">${modes[p.mode]}</span>${b.pinned ? '<span class="chip pin">已固定</span>' : ''}<span class="chip">${esc(b.id)}</span></div><div class="detail-row"><span>原文大小</span><strong>${fmt(tokenEstimate(b.raw))} tokens</strong></div><div class="detail-row"><span>当前携带</span><strong>${fmt(tokenEstimate(p.text))} tokens</strong></div><div class="detail-divider"></div><label class="preview-label" for="assign-task">所属任务</label><select id="assign-task" ${disabled ? 'disabled' : ''}>${state.tasks.map(t => `<option value="${esc(t.id)}" ${b.task === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select><div class="inspector-actions"><button class="btn wide" id="read-original">查看完整原文</button><button class="btn" id="pin" ${disabled ? 'disabled' : ''}>${b.pinned ? '取消固定' : '固定保留'}</button><button class="btn" id="compress" ${disabled || b.pinned ? 'disabled' : ''}>压缩摘录</button><button class="btn" id="restore" ${disabled || p.mode === 'full' ? 'disabled' : ''}>恢复给模型</button><button class="btn" id="archive" ${disabled || b.pinned || p.mode === 'archived' ? 'disabled' : ''}>暂时移出</button></div><div class="preview-label">下一次输入 · 内容预览</div><div class="content-preview">${esc(p.text.slice(0, 1500))}${p.text.length > 1500 ? '\n…' : ''}</div><p class="inspector-note">${b.protected ? '此消息保持只读，以保留用户需求、系统规则、工具调用配对或多模态内容。请在“可管理”中选择纯文本工具结果进行压缩。' : b.pinned ? '此内容跨任务保留。取消固定后，才能压缩或移出。' : '原文保留在本地。恢复操作会改变后续输入，查看原文则不会。'}</p>`;
   $('#read-original').onclick = () => { openModal('原文 · 只读查看', `<p class="modal-copy">这次查看不会把原文重新放入模型上下文。</p><pre class="full-text">${esc(b.raw)}</pre>`, null); };
   $('#pin').onclick = () => preview({ type: 'pin', id: b.id });
   $('#archive').onclick = () => preview({ type: 'archive', id: b.id });

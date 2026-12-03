@@ -88,5 +88,5 @@ export function createApp({ port = 4318, dataDir = defaultData, bridge = null } 
       throw new BudgetError('接口不存在', 404);
     } catch (e) { json(res, e.status || 500, { error: e.message }); }
   });
-  return { server, listen: () => new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => resolve(server.address())); }) };
+  return { server, loadState: load, listen: () => new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => resolve(server.address())); }) };
 }

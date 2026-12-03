@@ -6,3 +6,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Local debugging checkpoints contain machine/session-specific details.
+docs/V020-PROGRESS.md

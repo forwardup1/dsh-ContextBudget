@@ -1,41 +1,13 @@
-# 安装与分发
+# 安装与升级
 
-官方依据（核对于 2026-11-30）：
-- https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md
-- https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.md
+当前正式 v0.2.0 尚未发布，不要使用旧 v0.1.1 标签作为新版安装地址。
 
-官方文档支持从 GitHub 直接安装，不要求先发 npm；没有在该流程发现发布前必须提交官方审核的要求。自定义插件索引是可选发现渠道，格式检查不等于官方认证。pnpm 的安装脚本许可也不是 DeepSeek 的插件审核。本项目不需要安装时编译。
+本机测试包位于 `.state/dsh-context-budget-0.2.0-beta.7.tgz`。在 Harness「插件 → 添加插件」中填写该文件的完整路径，安装并启用，完整重启应用。普通用户拿到正式发布包后无需源代码或构建工具。
 
-## 安装本地发布包
+打开对话右侧边栏，选择 ContextBudget。详细操作见 [使用指南](USER-GUIDE.md)。内置面板不需要额外打开浏览器；4319 网页保留为备用入口。插件沿用 Harness 模型配置。
 
-```sh
-dsh plugin --profile web add ./dsh-context-budget-0.1.1.tgz
-dsh web
-```
+升级建议先卸载旧插件再安装，保留 .dsh 下管理数据。若安装日志已显示新版添加成功，但界面报 `profile reload requires the root Include entry`，完整退出并重启 Harness 后查看版本。桌面 profile 由 Electron 管理，不可用 CLI 强制修改。
 
-开发阶段先 `npm pack` 生成包。GitHub 更新发布后可运行 README 的 GitHub 安装命令。Desktop 用户应通过它自己的插件管理入口安装 GitHub 来源，不要把 CLI 的 web profile 当作 Desktop profile。
+插件默认内部服务端口4319；同时启用多个实例可能冲突。通过组件配置可调整 port 或 dataDir。不要将端口开放到公网。
 
-## 端口与管理数据
-
-默认面板仅监听 127.0.0.1:4319。默认管理数据位于 `$DSH_HOME/plugins/context-budget`，未设置 DSH_HOME 时为 `~/.dsh/plugins/context-budget`。数据不写入 node_modules，因此升级安装包不会覆盖它。旧源码演示数据仍在仓库 .state，两个入口互不迁移。
-
-端口冲突或需要多个 profile 同时运行时，为每个 profile 配置独立的端口和 dataDir。在该 profile 的 cordis.patch.yml 加入：
-
-```yaml
-- id: context-budget
-  config:
-    port: 4329
-    dataDir: /absolute/path/to/contextbudget-data
-```
-
-配置是整段替换，修改后重启 Harness。卸载：
-
-```sh
-dsh plugin --profile web remove dsh-context-budget
-```
-
-卸载保留管理数据；不要在未恢复所需原文时删除数据目录。
-
-## 开源发布检查
-
-发布前：测试通过；本地 tarball 安装启动通过；真实模型闭环验收完成；确认不包含 .state、凭据、实际会话日志。然后推送仓库、创建测试版 Release，附安装命令及包。可给仓库添加 dsh-plugin topic 方便社区搜索；topic 不代表官方收录或认证。
+曾用 v0.1.1 导致历史加载失败的用户：完整备份后再修复旧日志，不能通过删除工具行或清空 .dsh 解决。v0.2 不会自动修改已有历史。
