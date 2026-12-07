@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "run_id": "llm_005",
+  "model": "teaching-llm",
+  "dataset": "synthetic_prompts_v1",
+  "requests": 30,
+  "input_tokens_per_request": 512,
+  "output_tokens_per_request": 128,
+  "concurrency": 8,
+  "max_batch_size": 8,
+  "warmup_complete": true,
+  "observation_window_seconds": 4
+}

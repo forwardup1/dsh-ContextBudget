@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-budget",
-  "version": "0.2.0-beta.7",
+  "version": "0.2.0-beta.9",
   "description": "User-controlled, reversible context working sets for DeepSeek Harness",
   "type": "module",
   "main": "./src/plugin.mjs",
@@ -15,7 +15,7 @@
   },
   "engines": {
     "node": ">=24",
-    "dsh": "0.2.2-rc.5 || 0.2.3-alpha.2"
+    "dsh": "0.2.2-rc.5"
   },
   "dsh": {
     "bundle": {
@@ -42,10 +42,12 @@
     "THIRD-PARTY-NOTICES.md",
     "docs/INSTALL.md",
     "docs/USER-GUIDE.md",
-    "docs/COURSE-DEMO.md",
     "docs/LIVE-VALIDATION.md",
     "docs/sample-csv-test.txt",
-    "dist"
+    "dist",
+    "docs/DEMO.md",
+    "docs/WORKSETS-QUICKSTART.md",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "repository": {

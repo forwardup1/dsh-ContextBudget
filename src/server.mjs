@@ -8,7 +8,7 @@ import { demo } from './demo.mjs';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const defaultData = fileURLToPath(new URL('../.state/', import.meta.url));
-export function createApp({ port = 4318, dataDir = defaultData, bridge = null } = {}) {
+export function createApp({ port = 4318, dataDir = defaultData, bridge = null, demoFactory = demo } = {}) {
   mkdirSync(dataDir, { recursive: true });
   const states = new Map(), pending = new Map();
   const statePath = id => join(dataDir, createHash('sha256').update(id).digest('hex') + '.json');
@@ -19,7 +19,7 @@ export function createApp({ port = 4318, dataDir = defaultData, bridge = null } 
     if (!states.has(id) && existsSync(statePath(id))) { const s = JSON.parse(readFileSync(statePath(id), 'utf8')); validateState(s); states.set(id, s); }
     return states.get(id);
   }
-  const demoState = load('demo-northstar') || demo();
+  const demoState = load('demo-northstar') || validateState(demoFactory());
   states.set(demoState.id, demoState);
   function get(id) {
     let s = load(id);
@@ -77,7 +77,7 @@ export function createApp({ port = 4318, dataDir = defaultData, bridge = null } 
       }
       if (url.pathname === '/api/reset') {
         if (s.mode !== 'demo') throw new BudgetError('只能重置演示会话');
-        const next = demo(); next.revision = s.revision + 1; save(next); json(res, 200, payload(next)); return;
+        const next = validateState(demoFactory()); next.revision = s.revision + 1; save(next); json(res, 200, payload(next)); return;
       }
       if (url.pathname === '/api/import') {
         if (s.mode !== 'demo') throw new BudgetError('导入只用于演示会话');

@@ -18921,43 +18921,72 @@ async function loadPanelState(request, { active = () => true, wait = (ms) => new
 	}
 }
 //#endregion
-//#region src/client.mjs
-const inject = [
-	"slots",
-	"sidebarRightTabs",
-	"remote"
-];
+//#region src/core.mjs
+function excerpt(text) {
+	const lines = text.split("\n");
+	const picked = [
+		...lines.slice(0, 3),
+		...lines.filter((x) => /error|fail|assert|错误|失败|约束|必须/i.test(x)).slice(0, 8),
+		...lines.slice(-3)
+	];
+	return [...[...new Set(picked)].join("\n")].slice(0, 1100).join("");
+}
+//#endregion
+//#region src/panel-style.mjs
+const panelStyle = `
+.cb-panel{--cb-bg:var(--dsw-alias-bg-base,#fff);--cb-fg:var(--dsw-alias-label-primary,#233047);--cb-line:color-mix(in srgb,var(--cb-fg) 16%,transparent);--cb-soft:color-mix(in srgb,var(--cb-fg) 4%,var(--cb-bg));--cb-accent:#5260cd;height:100%;overflow:auto;box-sizing:border-box;padding:0 16px 24px;color:var(--cb-fg);background:var(--cb-bg);font:13px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.cb-panel *{box-sizing:border-box}.cb-panel h3,.cb-panel h4,.cb-panel p{margin:0}.cb-panel h3{font-size:17px;line-height:1.4}.cb-panel h4{font-size:14px;font-weight:650}.cb-panel button,.cb-panel input,.cb-panel select,.cb-panel textarea{font:inherit;color:inherit}.cb-panel button{cursor:pointer}.cb-panel button:disabled{opacity:.45;cursor:default}.cb-panel :focus-visible{outline:2px solid var(--cb-accent);outline-offset:2px}
+.cb-top{position:sticky;top:0;z-index:3;background:var(--cb-bg);padding:16px 0 12px;border-bottom:1px solid var(--cb-line)}.cb-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.cb-muted{opacity:.72;font-size:12px}.cb-number{font-size:23px;font-weight:650;letter-spacing:-.7px;font-variant-numeric:tabular-nums}.cb-stats{margin-top:12px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}.cb-panel progress{width:100%;height:7px;display:block;accent-color:var(--cb-accent);margin:9px 0 6px}
+.cb-button{padding:6px 10px;border:1px solid var(--cb-line);border-radius:6px;background:var(--cb-bg);line-height:1.4}.cb-button:hover:not(:disabled){border-color:var(--cb-accent)}.cb-button-primary{background:var(--cb-accent);color:#fff!important;border-color:transparent}.cb-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.cb-field{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--cb-line);border-radius:6px;background:var(--cb-bg)}.cb-panel select option{background:var(--cb-bg);color:var(--cb-fg)}.cb-label{display:block;margin:10px 0 4px;font-size:12px;font-weight:600}.cb-section{padding:16px 0;border-bottom:1px solid var(--cb-line)}.cb-panel details>summary{cursor:pointer;font-weight:550}.cb-panel details{margin-top:10px}
+.cb-notice{padding:8px 10px;background:var(--cb-soft);border-left:3px solid #3f8b7a;margin-top:10px;font-size:12px}.cb-error{border-left-color:#bd5548}.cb-pending{border:1px solid color-mix(in srgb,var(--cb-accent) 60%,var(--cb-line));background:var(--cb-soft);padding:11px;border-radius:8px;margin-top:10px}.cb-pending-detail{max-height:170px;overflow:auto;margin-top:7px}.cb-pending .cb-actions{margin-top:8px}.cb-pending pre{max-height:130px}
+.cb-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.cb-search{margin-top:10px}.cb-list{max-height:350px;overflow:auto;margin-top:10px;scrollbar-gutter:stable}.cb-material{display:block;width:100%;padding:11px;text-align:left;background:transparent;border:1px solid transparent;border-bottom-color:var(--cb-line);border-radius:6px}.cb-material[aria-pressed=true]{background:var(--cb-soft);border-color:var(--cb-accent)}.cb-material:hover{background:var(--cb-soft)}.cb-material-heading{display:flex;align-items:flex-start;gap:9px}.cb-kind-icon{display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;width:29px;height:29px;border-radius:6px;background:color-mix(in srgb,var(--cb-accent) 9%,var(--cb-bg));color:var(--cb-accent);font-size:15px}.cb-material-title{font-size:13px;font-weight:600;line-height:1.5}.cb-source{font-size:11px;opacity:.68;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}.cb-snippet{font-size:12px;opacity:.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px}.cb-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}.cb-tag{display:inline-flex;font-size:11px;line-height:1.7;padding:1px 6px;border-radius:4px;background:var(--cb-soft)}.cb-tag-full{color:#5260cd;background:color-mix(in srgb,#5260cd 9%,var(--cb-bg))}.cb-tag-summary{color:#237f70;background:color-mix(in srgb,#237f70 10%,var(--cb-bg))}.cb-tag-archived{opacity:.7}.cb-tag-pin{color:#9a701d;background:color-mix(in srgb,#b18935 10%,var(--cb-bg))}.cb-tag-error{color:#bf584e}.cb-size{margin-left:auto;font-size:11px;opacity:.68;font-variant-numeric:tabular-nums}.cb-detail{margin-top:12px;padding:12px;background:var(--cb-soft);border-radius:8px}.cb-panel pre{font:12px/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;padding:9px;background:var(--cb-bg);border:1px solid var(--cb-line);border-radius:5px}.cb-empty{padding:18px 10px;text-align:center;opacity:.75}.cb-panel textarea{resize:vertical;min-height:110px}.cb-technical{font-size:12px}.cb-technical dt{opacity:.65}.cb-technical dd{margin:0 0 6px}.cb-budget{margin-top:12px;font-size:12px}
+@media(prefers-color-scheme:dark){.cb-panel{--cb-accent:#929dff}.cb-tag-full{color:#a2acff}.cb-tag-summary{color:#7bcdbd}.cb-tag-pin{color:#d7ba73}.cb-tag-error{color:#ed9a91}.cb-button-primary{color:#171c35!important}}
+`;
+//#endregion
+//#region src/panel.mjs
 const h = react.default.createElement;
-const modeLabel = {
-	full: "原文",
-	summary: "摘录",
-	archived: "已移出"
+const labels = {
+	full: "原文携带",
+	summary: "摘录携带",
+	archived: "暂时收起"
 };
-const fieldStyle = {
-	width: "100%",
-	boxSizing: "border-box",
-	padding: 8,
-	border: "1px solid #b8bfd2",
-	borderRadius: 6,
-	background: "transparent",
-	color: "inherit",
-	font: "inherit"
+const icons = {
+	file: "▤",
+	edit: "✎",
+	command: ">_",
+	search: "⌕",
+	tool: "◇",
+	message: "▧"
 };
+const titleOf = (block) => block.displayTitle || block.title;
+const pretty = (number) => Number(number || 0).toLocaleString();
 function Panel({ request, sessionId }) {
-	const [state, setState] = (0, react.useState)(null), [error, setError] = (0, react.useState)(""), [selected, setSelected] = (0, react.useState)(null), [preview, setPreview] = (0, react.useState)(null), [working, setWorking] = (0, react.useState)(false), [showReadonly, setReadonly] = (0, react.useState)(false);
+	const [state, setState] = (0, react.useState)(null), [error, setError] = (0, react.useState)(""), [notice, setNotice] = (0, react.useState)("");
+	const [selected, setSelected] = (0, react.useState)(null), [preview, setPreview] = (0, react.useState)(null), [pendingAction, setPendingAction] = (0, react.useState)(null);
+	const [working, setWorking] = (0, react.useState)(false), [showReadonly, setReadonly] = (0, react.useState)(false);
 	const [summary, setSummary] = (0, react.useState)(""), [budget, setBudget] = (0, react.useState)(""), [taskName, setTaskName] = (0, react.useState)("");
+	const [query, setQuery] = (0, react.useState)(""), [filterTask, setFilterTask] = (0, react.useState)("all"), [filterMode, setFilterMode] = (0, react.useState)("all");
 	const generation = (0, react.useRef)(0);
+	const taskLabel = (id) => state?.tasks.find((task) => task.id === id)?.name || id;
+	const cancel = () => {
+		generation.current++;
+		setPreview(null);
+		setPendingAction(null);
+		setWorking(false);
+	};
 	async function refresh() {
 		const current = ++generation.current;
 		setWorking(true);
 		setError("");
+		setPreview(null);
+		setPendingAction(null);
+		setNotice("");
 		try {
-			const s = await loadPanelState(request, { active: () => current === generation.current });
-			if (!s || current !== generation.current) return;
-			setState(s);
-			setBudget(String(s.budget));
-			setPreview(null);
-			setError("");
+			const next = await loadPanelState(request, { active: () => current === generation.current });
+			if (!next || current !== generation.current) return;
+			setState(next);
+			setBudget(String(next.budget));
+			setSelected((id) => next.blocks.some((block) => block.id === id) ? id : null);
 		} catch (e) {
 			if (current === generation.current) setError(e.message);
 		} finally {
@@ -18970,211 +18999,246 @@ function Panel({ request, sessionId }) {
 			generation.current++;
 		};
 	}, [sessionId]);
+	(0, react.useEffect)(() => {
+		if (state && filterTask !== "all" && !state.tasks.some((task) => task.id === filterTask)) setFilterTask("all");
+	}, [state, filterTask]);
 	async function plan(action) {
+		const current = ++generation.current;
 		setWorking(true);
 		setPreview(null);
+		setPendingAction(action);
 		setError("");
+		setNotice("");
 		try {
-			setPreview(await request("preview", { action }));
+			const result = await request("preview", { action });
+			if (current === generation.current) setPreview({
+				...result,
+				action
+			});
 		} catch (e) {
-			setError(e.message);
+			if (current === generation.current) {
+				setError(e.message);
+				setPendingAction(null);
+			}
 		} finally {
-			setWorking(false);
+			if (current === generation.current) setWorking(false);
 		}
 	}
 	async function commit() {
+		if (!preview) return;
+		const current = ++generation.current, action = preview.action;
 		setWorking(true);
 		setError("");
 		try {
 			const next = await request("commit", { token: preview.token });
+			if (current !== generation.current) return;
 			setState(next);
 			setBudget(String(next.budget));
 			setPreview(null);
+			setPendingAction(null);
+			if (action.type === "task") setTaskName("");
+			setNotice(action.type === "switch" ? `已切换至「${next.tasks.find((t) => t.id === next.activeTask)?.name}」，下一轮请求将使用该工作集。` : action.type === "task" ? `已创建「${action.name}」。可在下方浏览材料并分配到此任务。` : "修改已应用，可在原文与请求记录中核对。");
 		} catch (e) {
-			setError(e.message);
-			setPreview(null);
+			if (current === generation.current) {
+				setError(e.message);
+				setPreview(null);
+				setPendingAction(null);
+			}
 		} finally {
-			setWorking(false);
+			if (current === generation.current) setWorking(false);
 		}
 	}
-	const button = (label, onClick, disabled = false) => h("button", {
+	const button = (label, onClick, disabled = false, primary = false) => h("button", {
+		type: "button",
 		onClick,
 		disabled: disabled || working,
-		style: {
-			padding: "7px 11px",
-			border: "1px solid #c9d0e8",
-			borderRadius: 7,
-			background: "transparent",
-			color: "inherit",
-			cursor: "pointer"
-		}
+		className: `cb-button${primary ? " cb-button-primary" : ""}`
 	}, label);
-	const b = state?.blocks.find((b) => b.id === selected), p = state?.projected.find((b) => b.id === selected);
-	return h("div", { style: {
-		padding: 16,
-		height: "100%",
-		overflow: "auto",
-		boxSizing: "border-box",
-		fontSize: 13,
-		color: "var(--dsw-alias-label-primary)",
-		background: "var(--dsw-alias-bg-base)"
-	} }, h("h3", null, "ContextBudget"), h("p", null, "当前会话的上下文预算 · Token 为文本估算"), button("刷新", refresh), error && h("p", {
-		role: "alert",
-		style: { color: "#c33" }
-	}, error), !state ? h("p", null, error ? "读取未完成，请确认插件已启用，再点击刷新。" : "正在读取会话…") : h(react.default.Fragment, null, h("p", null, `${state.stats.current.toLocaleString()} / ${state.budget.toLocaleString()} tokens · 原文 ${state.stats.original.toLocaleString()}`), h("p", null, state.busy ? "Agent 正在运行，结束后刷新再操作。" : "仅改变后续请求，原始会话日志保持完整。"), h("progress", {
+	const tag = (text, kind = "") => h("span", { className: `cb-tag cb-tag-${kind}` }, text);
+	const field = (props) => ({
+		className: "cb-field",
+		...props
+	});
+	const projections = new Map((state?.projected || []).map((item) => [item.id, item]));
+	const block = state?.blocks.find((item) => item.id === selected), projected = projections.get(selected);
+	const managed = state?.blocks.filter((item) => !item.protected) || [];
+	const visible = state?.blocks.filter((item) => {
+		if (item.protected && !showReadonly) return false;
+		if (filterTask !== "all" && item.task !== filterTask) return false;
+		if (filterMode === "pinned" ? !item.pinned : filterMode !== "all" && projections.get(item.id)?.mode !== filterMode) return false;
+		const text = [
+			titleOf(item),
+			item.sourceLabel,
+			item.summary,
+			item.raw
+		].join("\n").toLocaleLowerCase();
+		return !query.trim() || text.includes(query.trim().toLocaleLowerCase());
+	}) || [];
+	const pendingTitle = !preview ? "" : preview.action.type === "switch" ? `切换到「${taskLabel(preview.action.task)}」` : preview.action.type === "assign" ? `分配到「${taskLabel(preview.action.task)}」` : preview.action.id ? preview.label.replace(state.blocks.find((b) => b.id === preview.action.id)?.title || "", titleOf(state.blocks.find((b) => b.id === preview.action.id) || { title: "" })) : preview.label;
+	const changed = preview?.changes || [];
+	return h("div", { className: "cb-panel" }, h("style", null, panelStyle), h("header", { className: "cb-top" }, h("div", { className: "cb-row" }, h("h3", null, "ContextBudget"), button("刷新", refresh)), state && h(react.default.Fragment, null, h("div", { className: "cb-stats" }, h("span", { className: "cb-number" }, pretty(state.stats.current)), h("span", { className: "cb-muted" }, `/ ${pretty(state.budget)} 估算 tokens`)), h("progress", {
 		"aria-label": "文本预算占用",
 		max: state.budget,
-		value: Math.min(state.stats.current, state.budget),
-		style: {
-			width: "100%",
-			accentColor: "#585be1"
-		}
-	}), h("details", { style: { margin: "12px 0" } }, h("summary", null, "预算与任务工作集"), h("p", null, "预算是管理目标，不会改变模型的上下文上限。"), h("label", null, "文本预算", h("input", {
+		value: Math.min(state.stats.current, state.budget)
+	}), h("div", { className: "cb-row cb-muted" }, h("span", null, `已生效：${taskLabel(state.activeTask)}`), h("span", null, `原文 ${pretty(state.stats.original)}`))), working && h("p", {
+		role: "status",
+		className: "cb-muted"
+	}, "正在处理…"), error && h("p", {
+		role: "alert",
+		className: "cb-notice cb-error"
+	}, error), notice && h("p", {
+		role: "status",
+		className: "cb-notice"
+	}, notice), preview && h("section", {
+		"aria-label": "待确认的修改",
+		className: "cb-pending"
+	}, h("h4", null, pendingTitle), h("p", { className: "cb-muted" }, `尚未应用 · ${pretty(preview.before.current)} → ${pretty(preview.after.current)} 估算 tokens`), preview.action.type === "switch" && !managed.some((item) => item.task === preview.action.task) && h("p", { className: "cb-muted" }, "目标任务还没有分配材料；确认后，其他任务的未固定材料仍会收起。"), h("div", { className: "cb-actions" }, button("确认应用", commit, state.busy, true), button("取消", cancel)), changed.length > 0 && h("details", null, h("summary", null, `查看 ${changed.length} 项携带变化`), h("div", { className: "cb-pending-detail" }, changed.map((change) => h("details", { key: change.id }, h("summary", null, `${titleOf(state.blocks.find((item) => item.id === change.id) || change)}：${pretty(change.before)} → ${pretty(change.after)}`), h("pre", null, preview.projected.find((item) => item.id === change.id)?.text))))))), !state ? h("p", { className: "cb-empty" }, error ? "读取未完成，请确认插件已启用，再点击刷新。" : "正在读取会话…") : h(react.default.Fragment, null, state.busy && h("p", { className: "cb-notice" }, "Agent 正在运行，结束后刷新再管理。"), h("section", {
+		className: "cb-section",
+		"aria-label": "任务工作集"
+	}, h("div", { className: "cb-row" }, h("h4", null, "下一轮工作集"), button("撤销", () => plan({ type: "undo" }), !state.undoCount || state.busy)), h("label", { className: "cb-label" }, "当前任务", h("select", field({
+		"aria-label": "当前任务",
+		value: pendingAction?.type === "switch" ? pendingAction.task : state.activeTask,
+		disabled: working || state.busy,
+		onChange: (e) => e.target.value === state.activeTask ? cancel() : plan({
+			type: "switch",
+			task: e.target.value
+		})
+	}), state.tasks.filter((task) => task.id !== "shared").map((task) => h("option", {
+		key: task.id,
+		value: task.id
+	}, task.name)))), h("p", { className: "cb-muted" }, "切换需确认：其他任务的未固定材料将收起，共同约束与固定材料继续携带。"), !managed.some((item) => item.task === state.activeTask) && h("p", { className: "cb-notice" }, "此任务还没有材料。可在下方浏览全部内容，选中材料后分配到此任务。"), h("details", null, h("summary", null, "新建任务"), h("label", { className: "cb-label" }, "你正在解决什么问题？", h("input", field({
+		"aria-label": "新任务名称",
+		placeholder: "例如：解释第 17 次实验的延迟异常",
+		value: taskName,
+		disabled: working,
+		onChange: (e) => {
+			setTaskName(e.target.value);
+			if (pendingAction?.type === "task") cancel();
+		},
+		maxLength: 60
+	}))), h("div", { className: "cb-actions" }, button("预览新建任务", () => plan({
+		type: "task",
+		name: taskName
+	}), state.busy || !taskName.trim()))), h("details", { className: "cb-budget" }, h("summary", null, "调整文本预算"), h("p", { className: "cb-muted" }, "预算是人工管理目标，不会自动压缩或修改模型上限。"), h("input", field({
 		"aria-label": "文本预算",
 		type: "number",
 		min: 100,
 		max: 2e6,
 		value: budget,
-		onChange: (e) => setBudget(e.target.value),
-		style: fieldStyle
-	})), button("预览预算调整", () => plan({
+		disabled: working,
+		onChange: (e) => {
+			setBudget(e.target.value);
+			if (pendingAction?.type === "budget") cancel();
+		}
+	})), h("div", { className: "cb-actions" }, button("预览预算调整", () => plan({
 		type: "budget",
 		budget: Number(budget)
-	}), state.busy), h("label", { style: {
-		display: "block",
-		marginTop: 10
-	} }, "当前任务", h("select", {
-		"aria-label": "当前任务",
-		value: state.activeTask,
-		disabled: working || state.busy,
-		onChange: (e) => plan({
-			type: "switch",
-			task: e.target.value
-		}),
-		style: fieldStyle
-	}, state.tasks.filter((t) => t.id !== "shared").map((t) => h("option", {
-		key: t.id,
-		value: t.id
-	}, t.name)))), h("p", null, "切换任务会暂时收起其他任务的工具结果；共同约束与固定内容继续保留。"), h("input", {
-		"aria-label": "新任务名称",
-		placeholder: "新任务名称",
-		value: taskName,
-		onChange: (e) => setTaskName(e.target.value),
-		maxLength: 60,
-		style: fieldStyle
-	}), button("新建任务", () => plan({
-		type: "task",
-		name: taskName
-	}), state.busy || !taskName.trim())), h("div", { style: {
-		display: "flex",
-		gap: 8,
-		flexWrap: "wrap"
-	} }, button("撤销", () => plan({ type: "undo" }), !state.undoCount || state.busy), button(showReadonly ? "隐藏只读消息" : "查看只读消息", () => setReadonly(!showReadonly))), h("p", null, `可管理 ${state.blocks.filter((b) => !b.protected).length} 项 · 只读 ${state.blocks.filter((b) => b.protected).length} 项`), h("div", { style: {
-		marginTop: 14,
-		maxHeight: 340,
-		overflow: "auto"
-	} }, state.blocks.filter((b) => showReadonly || !b.protected).length === 0 ? h("p", null, "暂无可管理的工具结果。请让 Agent 读取文件、搜索代码或运行测试，结束后刷新。普通聊天保持只读。") : state.blocks.filter((b) => showReadonly || !b.protected).map((b) => h("button", {
-		key: b.id,
-		onClick: () => {
-			setSelected(b.id);
-			setSummary(b.summary || "");
-			setPreview(null);
-		},
-		"aria-pressed": selected === b.id,
-		style: {
-			display: "block",
-			width: "100%",
-			textAlign: "left",
-			padding: 10,
-			marginBottom: 6,
-			border: selected === b.id ? "1px solid #585be1" : "1px solid #dbe0ee",
-			borderRadius: 8,
-			background: "transparent",
-			color: "inherit",
-			overflowWrap: "anywhere"
-		}
-	}, b.title, h("small", { style: {
-		display: "block",
-		opacity: .75
-	} }, b.protected ? "只读 · 保留需求、指令和调用结构" : `${modeLabel[state.projected.find((p) => p.id === b.id)?.mode] || b.mode}${b.pinned ? " · 已固定" : ""} · ${b.raw.length.toLocaleString()} 字符`)))), b && h("section", { style: {
-		borderTop: "1px solid #dbe0ee",
-		marginTop: 16,
-		paddingTop: 12
-	} }, h("h4", null, b.title), b.protected ? h("p", null, "此内容保持只读。可管理范围是纯文本工具结果。") : h("div", { style: {
-		display: "flex",
-		gap: 8,
-		flexWrap: "wrap"
-	} }, button("压缩摘录", () => plan({
-		type: "compress",
-		id: b.id
-	}), state.busy || b.pinned), button("恢复原文", () => plan({
-		type: "restore",
-		id: b.id
-	}), state.busy), button(b.pinned ? "取消固定" : "固定保留", () => plan({
+	}), state.busy)))), h("section", {
+		className: "cb-section",
+		"aria-label": "上下文材料"
+	}, h("div", { className: "cb-row" }, h("h4", null, "上下文材料"), h("span", { className: "cb-muted" }, `${visible.length} / ${state.blocks.length} 项`)), h("p", { className: "cb-muted" }, "浏览和搜索不会改变下一轮输入。"), h("input", field({
+		"aria-label": "搜索上下文材料",
+		className: "cb-field cb-search",
+		type: "search",
+		placeholder: "搜索文件、命令或原文…",
+		value: query,
+		onChange: (e) => setQuery(e.target.value)
+	})), h("div", { className: "cb-filters" }, h("select", field({
+		"aria-label": "浏览任务",
+		value: filterTask,
+		onChange: (e) => setFilterTask(e.target.value)
+	}), h("option", { value: "all" }, "全部任务"), state.tasks.map((task) => h("option", {
+		key: task.id,
+		value: task.id
+	}, task.name))), h("select", field({
+		"aria-label": "携带状态",
+		value: filterMode,
+		onChange: (e) => setFilterMode(e.target.value)
+	}), h("option", { value: "all" }, "全部状态"), Object.entries(labels).map(([value, label]) => h("option", {
+		key: value,
+		value
+	}, label)), h("option", { value: "pinned" }, "已固定"))), h("label", { className: "cb-muted" }, h("input", {
+		type: "checkbox",
+		checked: showReadonly,
+		onChange: (e) => setReadonly(e.target.checked)
+	}), ` 显示只读消息（${state.blocks.length - managed.length}）`), h("div", { className: "cb-list" }, visible.length ? visible.map((item) => {
+		const mode = projections.get(item.id)?.mode || item.mode;
+		return h("button", {
+			key: item.id,
+			type: "button",
+			className: "cb-material",
+			disabled: working,
+			"aria-pressed": selected === item.id,
+			onClick: () => {
+				cancel();
+				setSelected(item.id);
+				setSummary(item.summary || "");
+				setNotice("");
+			}
+		}, h("div", { className: "cb-material-heading" }, h("span", {
+			className: "cb-kind-icon",
+			"aria-hidden": true
+		}, icons[item.kind] || icons.tool), h("div", null, h("div", { className: "cb-material-title" }, titleOf(item)), item.sourceLabel && h("div", {
+			className: "cb-source",
+			title: item.sourceLabel
+		}, item.sourceLabel))), item.snippet && h("div", { className: "cb-snippet" }, item.snippet), h("div", { className: "cb-tags" }, tag(item.protected ? "只读" : labels[mode], item.protected ? "archived" : mode), item.pinned && tag("固定", "pin"), item.isError && tag("工具报错", "error"), tag(taskLabel(item.task)), h("span", { className: "cb-size" }, `${pretty(item.raw.length)} 字符`)));
+	}) : h("p", { className: "cb-empty" }, managed.length ? "没有匹配材料。可更换任务筛选或搜索词。" : "让 Agent 读取文件、搜索或运行实验后，刷新即可整理工具返回的材料。")), block && h("section", {
+		className: "cb-detail",
+		"aria-label": "所选材料"
+	}, h("h4", null, titleOf(block)), block.sourceLabel && h("p", { className: "cb-muted" }, block.sourceLabel), block.protected ? h("p", { className: "cb-muted" }, "此内容保持只读。当前管理范围是纯文本工具结果，需求、指令、调用结构及非文本内容保持完整。") : h(react.default.Fragment, null, h("div", { className: "cb-actions" }, button(block.pinned ? "取消固定" : "固定保留", () => plan({
 		type: "pin",
-		id: b.id
-	}), state.busy), button("暂时移出", () => plan({
+		id: block.id
+	}), state.busy), button("恢复原文", () => plan({
+		type: "restore",
+		id: block.id
+	}), state.busy || projected?.mode === "full"), button("暂时收起", () => plan({
 		type: "archive",
-		id: b.id
-	}), state.busy || b.pinned)), !b.protected && h("div", null, h("label", { style: {
-		display: "block",
-		marginTop: 12
-	} }, "所属任务", h("select", {
+		id: block.id
+	}), state.busy || block.pinned)), h("label", { className: "cb-label" }, "所属任务", h("select", field({
 		"aria-label": "所属任务",
-		style: fieldStyle,
-		value: b.task,
+		value: pendingAction?.type === "assign" && pendingAction.id === block.id ? pendingAction.task : block.task,
 		disabled: working || state.busy,
 		onChange: (e) => plan({
 			type: "assign",
-			id: b.id,
+			id: block.id,
 			task: e.target.value
 		})
-	}, state.tasks.map((t) => h("option", {
-		key: t.id,
-		value: t.id
-	}, t.name)))), h("label", { style: {
-		display: "block",
-		marginTop: 12
-	} }, "自行编写摘录", h("textarea", {
-		"aria-label": "自行编写摘录",
+	}), state.tasks.map((task) => h("option", {
+		key: task.id,
+		value: task.id
+	}, task.name)))), h("label", { className: "cb-label" }, "审查摘录草稿", h("textarea", field({
+		"aria-label": "摘录草稿",
 		value: summary,
-		onChange: (e) => setSummary(e.target.value),
-		rows: 4,
-		placeholder: "写下需要继续携带的结论、错误和约束；完整原文仍然保留。",
-		style: fieldStyle
-	})), button("预览自定义摘录", () => plan({
+		onChange: (e) => {
+			setSummary(e.target.value);
+			if (preview?.action.type === "compress") cancel();
+		},
+		rows: 5,
+		placeholder: "保留关键结论、配置、指标和未解决问题。可先生成本地摘录，再修改。",
+		disabled: working
+	}))), h("div", { className: "cb-actions" }, button("生成本地摘录", () => {
+		cancel();
+		setSummary(excerpt(block.raw));
+		setNotice("已按本地规则提取草稿；请审查修改，再预览压缩。未调用 AI。");
+	}, state.busy || block.pinned), button("预览压缩", () => plan({
 		type: "compress",
-		id: b.id,
+		id: block.id,
 		summary
-	}), state.busy || b.pinned || !summary.trim())), h("details", { style: { marginTop: 12 } }, h("summary", null, "查看完整原文（不改变输入）"), h("pre", { style: {
-		whiteSpace: "pre-wrap",
-		wordBreak: "break-word",
-		maxHeight: 260,
-		overflow: "auto"
-	} }, b.raw)), h("h4", null, "下一次输入预览"), h("pre", { style: {
-		whiteSpace: "pre-wrap",
-		wordBreak: "break-word",
-		maxHeight: 240,
-		overflow: "auto"
-	} }, p?.text)), preview && h("section", {
-		"aria-label": "待确认的修改",
-		style: {
-			padding: 12,
-			border: "1px solid #585be1",
-			borderRadius: 8,
-			marginTop: 12
-		}
-	}, h("h4", null, preview.label), h("p", null, `${preview.before.current} → ${preview.after.current} tokens`), h("p", null, "确认后仅作用于后续模型请求。"), preview.changes.map((change) => h("details", { key: change.id }, h("summary", null, `${change.title}：${change.before} → ${change.after}`), h("pre", { style: {
-		whiteSpace: "pre-wrap",
-		maxHeight: 180,
-		overflow: "auto"
-	} }, preview.projected.find((p) => p.id === change.id)?.text))), button("确认应用", commit, state.busy), button("取消", () => setPreview(null))), h("details", { style: { marginTop: 18 } }, h("summary", null, `请求记录（${state.requests.length}）`), h("p", null, "记录本插件在请求钩子中看到的文本；不是完整账单或服务端实测 Token。"), state.requests.slice().reverse().map((r, i) => h("details", { key: i }, h("summary", null, `${new Date(r.at).toLocaleString()} · ${r.tokens.toLocaleString()} 估算 tokens`), h("pre", { style: {
-		maxHeight: 260,
-		overflow: "auto",
-		whiteSpace: "pre-wrap",
-		overflowWrap: "anywhere"
-	} }, r.blocks.map((b) => b.text).join("\n\n"))))), h("details", { style: { marginTop: 12 } }, h("summary", null, "操作记录"), state.activity.slice(-10).reverse().map((a, i) => h("p", { key: i }, `${new Date(a.at).toLocaleTimeString()} · ${a.label}`)))));
+	}), state.busy || block.pinned || !summary.trim(), true))), h("details", null, h("summary", null, "查看完整原文（只查看）"), h("pre", null, block.raw)), h("details", null, h("summary", null, "下一轮携带内容"), h("pre", null, projected?.text)), h("details", null, h("summary", null, "技术详情"), h("dl", { className: "cb-technical" }, h("dt", null, "内容 ID"), h("dd", null, block.id), h("dt", null, "调用 ID"), h("dd", null, block.callId || "—"), h("dt", null, "工具"), h("dd", null, block.toolName || "—"), block.step !== void 0 && h(react.default.Fragment, null, h("dt", null, "来源步骤"), h("dd", null, `第 ${block.turn} 轮 / 第 ${block.step} 步`))), block.sourceArguments && h("pre", null, block.sourceArguments)))), h("details", { className: "cb-section" }, h("summary", null, `请求观测（${state.requests.length}）`), h("p", { className: "cb-muted" }, "本插件在请求钩子中看到的文本；不是完整账单。最近记录不保证跨重启保留。"), state.requests.slice().reverse().map((record, i) => h("details", { key: i }, h("summary", null, `${new Date(record.at).toLocaleString()} · ${pretty(record.tokens)} 估算 tokens`), h("pre", null, record.blocks.map((item) => item.text).join("\n\n"))))), h("details", null, h("summary", null, "操作记录"), state.activity.slice(-10).reverse().map((item, i) => h("p", {
+		key: i,
+		className: "cb-muted"
+	}, `${new Date(item.at).toLocaleTimeString()} · ${item.label}`))), h("p", {
+		className: "cb-muted",
+		style: { marginTop: 16 }
+	}, "管理后续请求，保留原始会话记录。")));
 }
+//#endregion
+//#region src/client.mjs
+const inject = [
+	"slots",
+	"sidebarRightTabs",
+	"remote"
+];
 function apply(ctx) {
 	ctx.remote.$mount(remoteContribution(external_exports));
 	ctx.effect(() => ctx.sidebarRightTabs.register({
@@ -19186,7 +19250,7 @@ function apply(ctx) {
 			id: "open",
 			order: 35,
 			title: () => "ContextBudget",
-			description: () => "管理当前会话的上下文预算"
+			description: () => "管理当前会话的上下文工作集"
 		}]
 	}));
 	ctx.inject(["remote.contextBudget"], (scope) => scope.effect(() => scope.slots.inject("sidebar.right.pane.tab", () => scope.slots.register({
@@ -19204,7 +19268,7 @@ function apply(ctx) {
 				return JSON.parse(result.value);
 			}
 		})
-	}, (props) => h(Panel, {
+	}, (props) => react.default.createElement(Panel, {
 		...props,
 		key: props.sessionId
 	})))));

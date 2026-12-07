@@ -1,13 +1,17 @@
 # 安装与升级
 
-当前正式 v0.2.0 尚未发布，不要使用旧 v0.1.1 标签作为新版安装地址。
+版本：v0.2.0-beta.9（预发布）。当前安装约束为 Harness 0.2.2-rc.5，其他版本暂未验证。
 
-本机测试包位于 `.state/dsh-context-budget-0.2.0-beta.7.tgz`。在 Harness「插件 → 添加插件」中填写该文件的完整路径，安装并启用，完整重启应用。普通用户拿到正式发布包后无需源代码或构建工具。
+1. 在 Harness「插件 → 添加插件」中填写 `github:forwardup1/dsh-ContextBudget#v0.2.0-beta.9`。
+2. 或从 GitHub Release 下载 `dsh-context-budget-0.2.0-beta.9.tgz`，填写下载后的完整本地文件路径。
+3. 安装后启用，完整退出并重新打开 Harness；在对话右侧边栏打开 ContextBudget。
 
-打开对话右侧边栏，选择 ContextBudget。详细操作见 [使用指南](USER-GUIDE.md)。内置面板不需要额外打开浏览器；4319 网页保留为备用入口。插件沿用 Harness 模型配置。
+发行包已包含构建产物，不需要另装编译工具。没有发布 npm 包，请使用带版本的 GitHub 地址或 tgz。插件无需独立 API key，模型配置沿用 Harness。
 
-升级建议先卸载旧插件再安装，保留 .dsh 下管理数据。若安装日志已显示新版添加成功，但界面报 `profile reload requires the root Include entry`，完整退出并重启 Harness 后查看版本。桌面 profile 由 Electron 管理，不可用 CLI 强制修改。
+升级旧插件建议先卸载旧包再安装新包；保留 .dsh 数据。若安装已成功但提示 root Include entry，完整退出并重启。不要用 CLI 强制修改桌面 profile。
 
-插件默认内部服务端口4319；同时启用多个实例可能冲突。通过组件配置可调整 port 或 dataDir。不要将端口开放到公网。
+版本不兼容时先确认 Harness 版本，不要关闭引擎检查。默认内部端口4319；同时运行多个实例需改用不同端口。远程网页入口经 Harness 网关访问面板，其他平台尚未完整验收。
 
-曾用 v0.1.1 导致历史加载失败的用户：完整备份后再修复旧日志，不能通过删除工具行或清空 .dsh 解决。v0.2 不会自动修改已有历史。
+v0.1.x 的历史写入缺陷不会因升级自动修复。遇到历史损坏先备份，再进行单独修复。
+
+操作见 [使用指南](USER-GUIDE.md) 和 [工作集速查](WORKSETS-QUICKSTART.md)。

@@ -1,0 +1,7 @@
+run_id,synthetic,concurrency,max_batch_size,ttft_p95_ms,e2e_p95_ms,throughput_tokens_s
+llm_001,true,1,1,96,736,320
+llm_002,true,4,1,159,799,480
+llm_003,true,4,4,149,789,640
+llm_004,true,8,4,260,900,800
+llm_005,true,8,8,290,930,960
+llm_006,true,16,16,1400,2040,1280

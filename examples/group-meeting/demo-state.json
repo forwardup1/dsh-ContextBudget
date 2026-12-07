@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "id": "demo-northstar",
+  "title": "组会前一晚 · 缓存实验复盘（模拟）",
+  "mode": "demo",
+  "revision": 0,
+  "activeTask": "compare",
+  "budget": 16000,
+  "tasks": [
+    {
+      "id": "shared",
+      "name": "共同约束"
+    },
+    {
+      "id": "compare",
+      "name": "比较缓存实验"
+    },
+    {
+      "id": "anomaly",
+      "name": "排查异常实验"
+    },
+    {
+      "id": "report",
+      "name": "准备组会图表"
+    }
+  ],
+  "blocks": [
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": true,
+      "protected": true,
+      "id": "meeting-rules",
+      "title": "实验比较与汇报约束",
+      "task": "shared",
+      "role": "user",
+      "raw": "教学模拟数据，不是真实性能测量。\n问题：开启缓存能否降低检索延迟？\n数据集 toy_queries_v1，20 条请求，单位 ms，预热完成后采样。\np95 使用 nearest-rank：排序后第 ceil(0.95 × N) 个样本。\n只直接比较相同并发设置的实验；不同并发必须分开标注。\n不得把假设写成已验证原因；不得捏造复跑结果。\n组会只需要一张延迟对比图和三条结论，不需要构建完整网站。"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": false,
+      "protected": false,
+      "id": "run_001-config",
+      "title": "run_001 · 实验设置",
+      "task": "compare",
+      "role": "tool",
+      "raw": "{\n  \"synthetic\": true,\n  \"run_id\": \"run_001\",\n  \"dataset\": \"toy_queries_v1\",\n  \"requests\": 20,\n  \"warmup_complete\": true,\n  \"cache\": false,\n  \"concurrency\": 1,\n  \"latency_unit\": \"ms\",\n  \"percentile_method\": \"nearest-rank\"\n}"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": false,
+      "protected": false,
+      "id": "run_001-log",
+      "title": "run_001 · 请求明细与汇总",
+      "task": "compare",
+      "role": "tool",
+      "raw": "SYNTHETIC TEACHING FIXTURE — run_001; not a real benchmark\ndataset=toy_queries_v1 concurrency=1 cache=false\nwarmup_complete=true latency_unit=ms\nrequest=01 phase=begin query=toy_query_1 dataset=toy_queries_v1\nrequest=1 phase=cache_lookup hit=false cache_enabled=false\nrequest=1 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=1 phase=complete latency_ms=52 status=ok\nrequest=02 phase=begin query=toy_query_2 dataset=toy_queries_v1\nrequest=2 phase=cache_lookup hit=false cache_enabled=false\nrequest=2 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=2 phase=complete latency_ms=54 status=ok\nrequest=03 phase=begin query=toy_query_3 dataset=toy_queries_v1\nrequest=3 phase=cache_lookup hit=false cache_enabled=false\nrequest=3 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=3 phase=complete latency_ms=55 status=ok\nrequest=04 phase=begin query=toy_query_4 dataset=toy_queries_v1\nrequest=4 phase=cache_lookup hit=false cache_enabled=false\nrequest=4 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=4 phase=complete latency_ms=56 status=ok\nrequest=05 phase=begin query=toy_query_5 dataset=toy_queries_v1\nrequest=5 phase=cache_lookup hit=false cache_enabled=false\nrequest=5 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=5 phase=complete latency_ms=57 status=ok\nrequest=06 phase=begin query=toy_query_6 dataset=toy_queries_v1\nrequest=6 phase=cache_lookup hit=false cache_enabled=false\nrequest=6 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=6 phase=complete latency_ms=58 status=ok\nrequest=07 phase=begin query=toy_query_7 dataset=toy_queries_v1\nrequest=7 phase=cache_lookup hit=false cache_enabled=false\nrequest=7 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=7 phase=complete latency_ms=59 status=ok\nrequest=08 phase=begin query=toy_query_8 dataset=toy_queries_v1\nrequest=8 phase=cache_lookup hit=false cache_enabled=false\nrequest=8 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=8 phase=complete latency_ms=60 status=ok\nrequest=09 phase=begin query=toy_query_9 dataset=toy_queries_v1\nrequest=9 phase=cache_lookup hit=false cache_enabled=false\nrequest=9 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=9 phase=complete latency_ms=60 status=ok\nrequest=10 phase=begin query=toy_query_10 dataset=toy_queries_v1\nrequest=10 phase=cache_lookup hit=false cache_enabled=false\nrequest=10 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=10 phase=complete latency_ms=61 status=ok\nrequest=11 phase=begin query=toy_query_11 dataset=toy_queries_v1\nrequest=11 phase=cache_lookup hit=false cache_enabled=false\nrequest=11 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=11 phase=complete latency_ms=62 status=ok\nrequest=12 phase=begin query=toy_query_12 dataset=toy_queries_v1\nrequest=12 phase=cache_lookup hit=false cache_enabled=false\nrequest=12 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=12 phase=complete latency_ms=63 status=ok\nrequest=13 phase=begin query=toy_query_13 dataset=toy_queries_v1\nrequest=13 phase=cache_lookup hit=false cache_enabled=false\nrequest=13 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=13 phase=complete latency_ms=64 status=ok\nrequest=14 phase=begin query=toy_query_14 dataset=toy_queries_v1\nrequest=14 phase=cache_lookup hit=false cache_enabled=false\nrequest=14 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=14 phase=complete latency_ms=65 status=ok\nrequest=15 phase=begin query=toy_query_15 dataset=toy_queries_v1\nrequest=15 phase=cache_lookup hit=false cache_enabled=false\nrequest=15 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=15 phase=complete latency_ms=66 status=ok\nrequest=16 phase=begin query=toy_query_16 dataset=toy_queries_v1\nrequest=16 phase=cache_lookup hit=false cache_enabled=false\nrequest=16 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=16 phase=complete latency_ms=68 status=ok\nrequest=17 phase=begin query=toy_query_17 dataset=toy_queries_v1\nrequest=17 phase=cache_lookup hit=false cache_enabled=false\nrequest=17 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=17 phase=complete latency_ms=70 status=ok\nrequest=18 phase=begin query=toy_query_18 dataset=toy_queries_v1\nrequest=18 phase=cache_lookup hit=false cache_enabled=false\nrequest=18 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=18 phase=complete latency_ms=75 status=ok\nrequest=19 phase=begin query=toy_query_19 dataset=toy_queries_v1\nrequest=19 phase=cache_lookup hit=false cache_enabled=false\nrequest=19 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=19 phase=complete latency_ms=80 status=ok\nrequest=20 phase=begin query=toy_query_20 dataset=toy_queries_v1\nrequest=20 phase=cache_lookup hit=false cache_enabled=false\nrequest=20 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=20 phase=complete latency_ms=82 status=ok\nSUMMARY run=run_001 requests=20 cache_hits=0 p95_ms=80 concurrency=1\nINTERPRETATION: Compare only matched configurations. No causal conclusion is encoded in this log.\nEND SYNTHETIC FIXTURE\n"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": false,
+      "protected": false,
+      "id": "run_002-config",
+      "title": "run_002 · 实验设置",
+      "task": "compare",
+      "role": "tool",
+      "raw": "{\n  \"synthetic\": true,\n  \"run_id\": \"run_002\",\n  \"dataset\": \"toy_queries_v1\",\n  \"requests\": 20,\n  \"warmup_complete\": true,\n  \"cache\": true,\n  \"concurrency\": 1,\n  \"latency_unit\": \"ms\",\n  \"percentile_method\": \"nearest-rank\"\n}"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": false,
+      "protected": false,
+      "id": "run_002-log",
+      "title": "run_002 · 请求明细与汇总",
+      "task": "compare",
+      "role": "tool",
+      "raw": "SYNTHETIC TEACHING FIXTURE — run_002; not a real benchmark\ndataset=toy_queries_v1 concurrency=1 cache=true\nwarmup_complete=true latency_unit=ms\nrequest=01 phase=begin query=toy_query_1 dataset=toy_queries_v1\nrequest=1 phase=cache_lookup hit=true cache_enabled=true\nrequest=1 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=1 phase=complete latency_ms=20 status=ok\nrequest=02 phase=begin query=toy_query_2 dataset=toy_queries_v1\nrequest=2 phase=cache_lookup hit=true cache_enabled=true\nrequest=2 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=2 phase=complete latency_ms=21 status=ok\nrequest=03 phase=begin query=toy_query_3 dataset=toy_queries_v1\nrequest=3 phase=cache_lookup hit=true cache_enabled=true\nrequest=3 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=3 phase=complete latency_ms=22 status=ok\nrequest=04 phase=begin query=toy_query_4 dataset=toy_queries_v1\nrequest=4 phase=cache_lookup hit=true cache_enabled=true\nrequest=4 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=4 phase=complete latency_ms=23 status=ok\nrequest=05 phase=begin query=toy_query_5 dataset=toy_queries_v1\nrequest=5 phase=cache_lookup hit=true cache_enabled=true\nrequest=5 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=5 phase=complete latency_ms=24 status=ok\nrequest=06 phase=begin query=toy_query_6 dataset=toy_queries_v1\nrequest=6 phase=cache_lookup hit=true cache_enabled=true\nrequest=6 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=6 phase=complete latency_ms=25 status=ok\nrequest=07 phase=begin query=toy_query_7 dataset=toy_queries_v1\nrequest=7 phase=cache_lookup hit=true cache_enabled=true\nrequest=7 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=7 phase=complete latency_ms=26 status=ok\nrequest=08 phase=begin query=toy_query_8 dataset=toy_queries_v1\nrequest=8 phase=cache_lookup hit=true cache_enabled=true\nrequest=8 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=8 phase=complete latency_ms=27 status=ok\nrequest=09 phase=begin query=toy_query_9 dataset=toy_queries_v1\nrequest=9 phase=cache_lookup hit=true cache_enabled=true\nrequest=9 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=9 phase=complete latency_ms=28 status=ok\nrequest=10 phase=begin query=toy_query_10 dataset=toy_queries_v1\nrequest=10 phase=cache_lookup hit=true cache_enabled=true\nrequest=10 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=10 phase=complete latency_ms=29 status=ok\nrequest=11 phase=begin query=toy_query_11 dataset=toy_queries_v1\nrequest=11 phase=cache_lookup hit=true cache_enabled=true\nrequest=11 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=11 phase=complete latency_ms=30 status=ok\nrequest=12 phase=begin query=toy_query_12 dataset=toy_queries_v1\nrequest=12 phase=cache_lookup hit=true cache_enabled=true\nrequest=12 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=12 phase=complete latency_ms=31 status=ok\nrequest=13 phase=begin query=toy_query_13 dataset=toy_queries_v1\nrequest=13 phase=cache_lookup hit=false cache_enabled=true\nrequest=13 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=13 phase=complete latency_ms=32 status=ok\nrequest=14 phase=begin query=toy_query_14 dataset=toy_queries_v1\nrequest=14 phase=cache_lookup hit=false cache_enabled=true\nrequest=14 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=14 phase=complete latency_ms=34 status=ok\nrequest=15 phase=begin query=toy_query_15 dataset=toy_queries_v1\nrequest=15 phase=cache_lookup hit=false cache_enabled=true\nrequest=15 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=15 phase=complete latency_ms=36 status=ok\nrequest=16 phase=begin query=toy_query_16 dataset=toy_queries_v1\nrequest=16 phase=cache_lookup hit=false cache_enabled=true\nrequest=16 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=16 phase=complete latency_ms=38 status=ok\nrequest=17 phase=begin query=toy_query_17 dataset=toy_queries_v1\nrequest=17 phase=cache_lookup hit=false cache_enabled=true\nrequest=17 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=17 phase=complete latency_ms=40 status=ok\nrequest=18 phase=begin query=toy_query_18 dataset=toy_queries_v1\nrequest=18 phase=cache_lookup hit=false cache_enabled=true\nrequest=18 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=18 phase=complete latency_ms=44 status=ok\nrequest=19 phase=begin query=toy_query_19 dataset=toy_queries_v1\nrequest=19 phase=cache_lookup hit=false cache_enabled=true\nrequest=19 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=19 phase=complete latency_ms=48 status=ok\nrequest=20 phase=begin query=toy_query_20 dataset=toy_queries_v1\nrequest=20 phase=cache_lookup hit=false cache_enabled=true\nrequest=20 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=20 phase=complete latency_ms=50 status=ok\nSUMMARY run=run_002 requests=20 cache_hits=12 p95_ms=48 concurrency=1\nINTERPRETATION: Compare only matched configurations. No causal conclusion is encoded in this log.\nEND SYNTHETIC FIXTURE\n"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": false,
+      "protected": false,
+      "id": "run_003-config",
+      "title": "run_003 · 实验设置",
+      "task": "anomaly",
+      "role": "tool",
+      "raw": "{\n  \"synthetic\": true,\n  \"run_id\": \"run_003\",\n  \"dataset\": \"toy_queries_v1\",\n  \"requests\": 20,\n  \"warmup_complete\": true,\n  \"cache\": true,\n  \"concurrency\": 4,\n  \"latency_unit\": \"ms\",\n  \"percentile_method\": \"nearest-rank\"\n}"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": false,
+      "protected": false,
+      "id": "run_003-log",
+      "title": "run_003 · 请求明细与汇总",
+      "task": "anomaly",
+      "role": "tool",
+      "raw": "SYNTHETIC TEACHING FIXTURE — run_003; not a real benchmark\ndataset=toy_queries_v1 concurrency=4 cache=true\nwarmup_complete=true latency_unit=ms\nrequest=01 phase=begin query=toy_query_1 dataset=toy_queries_v1\nrequest=1 phase=cache_lookup hit=true cache_enabled=true\nrequest=1 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=1 phase=complete latency_ms=35 status=ok\nrequest=02 phase=begin query=toy_query_2 dataset=toy_queries_v1\nrequest=2 phase=cache_lookup hit=true cache_enabled=true\nrequest=2 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=2 phase=complete latency_ms=38 status=ok\nrequest=03 phase=begin query=toy_query_3 dataset=toy_queries_v1\nrequest=3 phase=cache_lookup hit=true cache_enabled=true\nrequest=3 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=3 phase=complete latency_ms=40 status=ok\nrequest=04 phase=begin query=toy_query_4 dataset=toy_queries_v1\nrequest=4 phase=cache_lookup hit=true cache_enabled=true\nrequest=4 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=4 phase=complete latency_ms=42 status=ok\nrequest=05 phase=begin query=toy_query_5 dataset=toy_queries_v1\nrequest=5 phase=cache_lookup hit=true cache_enabled=true\nrequest=5 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=5 phase=complete latency_ms=45 status=ok\nrequest=06 phase=begin query=toy_query_6 dataset=toy_queries_v1\nrequest=6 phase=cache_lookup hit=true cache_enabled=true\nrequest=6 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=6 phase=complete latency_ms=48 status=ok\nrequest=07 phase=begin query=toy_query_7 dataset=toy_queries_v1\nrequest=7 phase=cache_lookup hit=true cache_enabled=true\nrequest=7 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=7 phase=complete latency_ms=50 status=ok\nrequest=08 phase=begin query=toy_query_8 dataset=toy_queries_v1\nrequest=8 phase=cache_lookup hit=true cache_enabled=true\nrequest=8 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=8 phase=complete latency_ms=54 status=ok\nrequest=09 phase=begin query=toy_query_9 dataset=toy_queries_v1\nrequest=9 phase=cache_lookup hit=true cache_enabled=true\nrequest=9 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=9 phase=complete latency_ms=58 status=ok\nrequest=10 phase=begin query=toy_query_10 dataset=toy_queries_v1\nrequest=10 phase=cache_lookup hit=true cache_enabled=true\nrequest=10 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=10 phase=complete latency_ms=62 status=ok\nrequest=11 phase=begin query=toy_query_11 dataset=toy_queries_v1\nrequest=11 phase=cache_lookup hit=true cache_enabled=true\nrequest=11 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=11 phase=complete latency_ms=66 status=ok\nrequest=12 phase=begin query=toy_query_12 dataset=toy_queries_v1\nrequest=12 phase=cache_lookup hit=true cache_enabled=true\nrequest=12 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=12 phase=complete latency_ms=70 status=ok\nrequest=13 phase=begin query=toy_query_13 dataset=toy_queries_v1\nrequest=13 phase=cache_lookup hit=false cache_enabled=true\nrequest=13 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=13 phase=complete latency_ms=74 status=ok\nrequest=14 phase=begin query=toy_query_14 dataset=toy_queries_v1\nrequest=14 phase=cache_lookup hit=false cache_enabled=true\nrequest=14 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=14 phase=complete latency_ms=78 status=ok\nrequest=15 phase=begin query=toy_query_15 dataset=toy_queries_v1\nrequest=15 phase=cache_lookup hit=false cache_enabled=true\nrequest=15 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=15 phase=complete latency_ms=84 status=ok\nrequest=16 phase=begin query=toy_query_16 dataset=toy_queries_v1\nrequest=16 phase=cache_lookup hit=false cache_enabled=true\nrequest=16 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=16 phase=complete latency_ms=90 status=ok\nrequest=17 phase=begin query=toy_query_17 dataset=toy_queries_v1\nrequest=17 phase=cache_lookup hit=false cache_enabled=true\nrequest=17 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=17 phase=complete latency_ms=98 status=ok\nrequest=18 phase=begin query=toy_query_18 dataset=toy_queries_v1\nrequest=18 phase=cache_lookup hit=false cache_enabled=true\nrequest=18 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=18 phase=complete latency_ms=104 status=ok\nrequest=19 phase=begin query=toy_query_19 dataset=toy_queries_v1\nrequest=19 phase=cache_lookup hit=false cache_enabled=true\nrequest=19 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=19 phase=complete latency_ms=110 status=ok\nrequest=20 phase=begin query=toy_query_20 dataset=toy_queries_v1\nrequest=20 phase=cache_lookup hit=false cache_enabled=true\nrequest=20 phase=trace status=ok trace_only=true reason=illustrative_debug_detail_not_additional_timing\nrequest=20 phase=complete latency_ms=114 status=ok\nSUMMARY run=run_003 requests=20 cache_hits=12 p95_ms=110 concurrency=4\nINTERPRETATION: Compare only matched configurations. No causal conclusion is encoded in this log.\nEND SYNTHETIC FIXTURE\n"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": true,
+      "protected": false,
+      "id": "meeting-metrics",
+      "title": "三次实验 · 指标汇总",
+      "task": "shared",
+      "role": "tool",
+      "raw": "run_id,synthetic,cache,concurrency,requests,cache_hits,p95_ms\nrun_001,true,false,1,20,0,80\nrun_002,true,true,1,20,12,48\nrun_003,true,true,4,20,12,110\n"
+    },
+    {
+      "mode": "full",
+      "summary": "",
+      "pinned": false,
+      "protected": false,
+      "id": "meeting-brief",
+      "title": "组会汇报 · 输出要求与待验证项",
+      "task": "report",
+      "role": "tool",
+      "raw": "组会输出：一张图、三条结论。\n图：仅将 run_001 与 run_002 作为同设置对比；run_003 单独标注“并发不同，不能直接比较”。\n已观察：同并发设置下，两份模拟样本的 p95 为 80 ms 与 48 ms。\n尚未验证：run_003 的 110 ms 是否由并发变化引起，不能直接断言。\n下一步：保持其余条件一致，以并发 1 复跑 run_003；本场景未提供复跑结果。\n所有图表必须标注“教学模拟数据”。"
+    }
+  ],
+  "undo": [],
+  "activity": [],
+  "requests": []
+}

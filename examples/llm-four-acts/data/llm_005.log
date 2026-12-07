@@ -1,0 +1,95 @@
+SYNTHETIC LLM INFERENCE TRACE — NOT A REAL BENCHMARK
+run_id=llm_005 concurrency=8 max_batch_size=8
+warmup_complete=true; units=ms
+TRACE {"request_id":"q001","queue_ms":120,"prefill_ms":30,"ttft_ms":150,"decode_ms":640,"e2e_ms":790,"output_tokens":128}
+DEBUG q001 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q001 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q002","queue_ms":125,"prefill_ms":30,"ttft_ms":155,"decode_ms":640,"e2e_ms":795,"output_tokens":128}
+DEBUG q002 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q002 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q003","queue_ms":130,"prefill_ms":30,"ttft_ms":160,"decode_ms":640,"e2e_ms":800,"output_tokens":128}
+DEBUG q003 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q003 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q004","queue_ms":135,"prefill_ms":30,"ttft_ms":165,"decode_ms":640,"e2e_ms":805,"output_tokens":128}
+DEBUG q004 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q004 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q005","queue_ms":140,"prefill_ms":30,"ttft_ms":170,"decode_ms":640,"e2e_ms":810,"output_tokens":128}
+DEBUG q005 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q005 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q006","queue_ms":145,"prefill_ms":30,"ttft_ms":175,"decode_ms":640,"e2e_ms":815,"output_tokens":128}
+DEBUG q006 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q006 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q007","queue_ms":150,"prefill_ms":30,"ttft_ms":180,"decode_ms":640,"e2e_ms":820,"output_tokens":128}
+DEBUG q007 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q007 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q008","queue_ms":155,"prefill_ms":30,"ttft_ms":185,"decode_ms":640,"e2e_ms":825,"output_tokens":128}
+DEBUG q008 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q008 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q009","queue_ms":160,"prefill_ms":30,"ttft_ms":190,"decode_ms":640,"e2e_ms":830,"output_tokens":128}
+DEBUG q009 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q009 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q010","queue_ms":165,"prefill_ms":30,"ttft_ms":195,"decode_ms":640,"e2e_ms":835,"output_tokens":128}
+DEBUG q010 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q010 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q011","queue_ms":170,"prefill_ms":30,"ttft_ms":200,"decode_ms":640,"e2e_ms":840,"output_tokens":128}
+DEBUG q011 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q011 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q012","queue_ms":175,"prefill_ms":30,"ttft_ms":205,"decode_ms":640,"e2e_ms":845,"output_tokens":128}
+DEBUG q012 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q012 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q013","queue_ms":180,"prefill_ms":30,"ttft_ms":210,"decode_ms":640,"e2e_ms":850,"output_tokens":128}
+DEBUG q013 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q013 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q014","queue_ms":185,"prefill_ms":30,"ttft_ms":215,"decode_ms":640,"e2e_ms":855,"output_tokens":128}
+DEBUG q014 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q014 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q015","queue_ms":190,"prefill_ms":30,"ttft_ms":220,"decode_ms":640,"e2e_ms":860,"output_tokens":128}
+DEBUG q015 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q015 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q016","queue_ms":195,"prefill_ms":30,"ttft_ms":225,"decode_ms":640,"e2e_ms":865,"output_tokens":128}
+DEBUG q016 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q016 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q017","queue_ms":200,"prefill_ms":30,"ttft_ms":230,"decode_ms":640,"e2e_ms":870,"output_tokens":128}
+DEBUG q017 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q017 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q018","queue_ms":205,"prefill_ms":30,"ttft_ms":235,"decode_ms":640,"e2e_ms":875,"output_tokens":128}
+DEBUG q018 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q018 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q019","queue_ms":210,"prefill_ms":30,"ttft_ms":240,"decode_ms":640,"e2e_ms":880,"output_tokens":128}
+DEBUG q019 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q019 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q020","queue_ms":215,"prefill_ms":30,"ttft_ms":245,"decode_ms":640,"e2e_ms":885,"output_tokens":128}
+DEBUG q020 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q020 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q021","queue_ms":220,"prefill_ms":30,"ttft_ms":250,"decode_ms":640,"e2e_ms":890,"output_tokens":128}
+DEBUG q021 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q021 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q022","queue_ms":225,"prefill_ms":30,"ttft_ms":255,"decode_ms":640,"e2e_ms":895,"output_tokens":128}
+DEBUG q022 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q022 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q023","queue_ms":230,"prefill_ms":30,"ttft_ms":260,"decode_ms":640,"e2e_ms":900,"output_tokens":128}
+DEBUG q023 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q023 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q024","queue_ms":235,"prefill_ms":30,"ttft_ms":265,"decode_ms":640,"e2e_ms":905,"output_tokens":128}
+DEBUG q024 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q024 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q025","queue_ms":240,"prefill_ms":30,"ttft_ms":270,"decode_ms":640,"e2e_ms":910,"output_tokens":128}
+DEBUG q025 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q025 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q026","queue_ms":245,"prefill_ms":30,"ttft_ms":275,"decode_ms":640,"e2e_ms":915,"output_tokens":128}
+DEBUG q026 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q026 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q027","queue_ms":250,"prefill_ms":30,"ttft_ms":280,"decode_ms":640,"e2e_ms":920,"output_tokens":128}
+DEBUG q027 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q027 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q028","queue_ms":255,"prefill_ms":30,"ttft_ms":285,"decode_ms":640,"e2e_ms":925,"output_tokens":128}
+DEBUG q028 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q028 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q029","queue_ms":260,"prefill_ms":30,"ttft_ms":290,"decode_ms":640,"e2e_ms":930,"output_tokens":128}
+DEBUG q029 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q029 output_check=128_tokens_completed integrity=ok
+TRACE {"request_id":"q030","queue_ms":265,"prefill_ms":30,"ttft_ms":295,"decode_ms":640,"e2e_ms":935,"output_tokens":128}
+DEBUG q030 scheduler_tick=illustrative cache_state=not_measured gpu_utilization=not_measured
+DEBUG q030 output_check=128_tokens_completed integrity=ok
+SUMMARY {"run_id":"llm_005","synthetic":true,"concurrency":8,"max_batch_size":8,"ttft_p95_ms":290,"e2e_p95_ms":930,"throughput_tokens_s":960}
+END SYNTHETIC TRACE

@@ -1,0 +1,5 @@
+教学模拟数据：没有运行真实 LLM 基准。
+所有实验使用同一虚构模型 teaching-llm、synthetic_prompts_v1，30 条请求，每条输入 512 tokens、输出 128 tokens，完成预热。
+TTFT=排队耗时+prefill 耗时；E2E=TTFT+decode 耗时。吞吐=总输出 tokens/观测窗口秒数；p95 使用 nearest-rank。
+并发数和最大批大小不同，不可仅凭散点相关性断言因果。图例必须同时标注两者。
+保留运行编号、指标单位、模拟标记和未验证事项；不能编造 GPU 利用率、OOM 或复跑结果。
