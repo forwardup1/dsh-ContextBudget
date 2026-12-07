@@ -1,8 +1,13 @@
 name: Publish plugin release
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'v*'
+    branches:
+      - main
+    paths:
+      - '.github/workflows/release.yml'
 permissions:
   contents: write
 jobs:
@@ -10,6 +15,19 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select existing release tag
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $tag = "v$version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) { throw 'Tag and package version differ' }
+          git rev-parse --verify "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw 'Release tag must already exist' }
+          git checkout --detach $tag
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -17,7 +35,7 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content package.json | ConvertFrom-Json).version
-          if ($env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag and package version differ' }
+          if ($env:RELEASE_TAG -ne "v$version") { throw 'Tag and package version differ' }
           npm test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Pack verified prebuilt plugin
@@ -34,8 +52,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $releaseArgs = @('release', 'create', $env:GITHUB_REF_NAME, '--verify-tag', '--title', "ContextBudget $env:GITHUB_REF_NAME", '--notes-file', 'docs/RELEASE-NOTES.md')
-          if ($env:GITHUB_REF_NAME.Contains('-')) { $releaseArgs += '--prerelease' }
+          $releaseArgs = @('release', 'create', $env:RELEASE_TAG, '--verify-tag', '--title', "ContextBudget $env:RELEASE_TAG", '--notes-file', 'docs/RELEASE-NOTES.md')
+          if ($env:RELEASE_TAG.Contains('-')) { $releaseArgs += '--prerelease' }
           $releaseArgs += (Get-ChildItem release-assets/* | ForEach-Object FullName)
           gh @releaseArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
